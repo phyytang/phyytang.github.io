@@ -9,7 +9,7 @@
           "number": 0,
           "title": "绪论",
           "file": "materials/Mechanics/绪论.md",
-          "updated": "2026-11-28",
+          "updated": "2026-11-30",
           "topics": [
             {
               "title": "数学准备",
@@ -23,7 +23,7 @@
           "title": "最小作用量原理",
           "file": "materials/Mechanics/最小作用量原理.md",
           "anchor": "最小作用量原理",
-          "updated": "2026-11-28",
+          "updated": "2026-11-30",
           "topics": [
             {
               "title": "力学相似性的更多应用",
@@ -41,7 +41,7 @@
           "number": 2,
           "title": "中心力场",
           "file": "materials/Mechanics/中心力场.md",
-          "updated": "2026-11-28",
+          "updated": "2026-11-30",
           "topics": [
             {
               "title": "卫星轨道与轨道确定",
@@ -64,7 +64,7 @@
           "number": 3,
           "title": "微扰和摄动理论",
           "file": "materials/Mechanics/微扰和摄动理论.md",
-          "updated": "2026-11-28",
+          "updated": "2026-11-30",
           "topics": [
             {
               "title": "量子谐振子与经典极限",
@@ -93,7 +93,7 @@
           "title": "刚体运动",
           "file": "materials/Mechanics/刚体运动.md",
           "available": true,
-          "updated": "2026-11-28",
+          "updated": "2026-11-30",
           "topics": [
             {
               "title": "欧拉角与航天器姿态控制",
@@ -112,7 +112,7 @@
           "title": "哈密顿力学",
           "file": "materials/Mechanics/哈密顿力学.md",
           "available": true,
-          "updated": "2026-11-29",
+          "updated": "2026-11-30",
           "topics": [
             {
               "title": "动力学系统与混沌",
@@ -141,7 +141,7 @@
           "title": "无碰撞粒子体系",
           "file": "materials/Mechanics/无碰撞粒子体系.md",
           "available": true,
-          "updated": "2026-11-28",
+          "updated": "2026-11-30",
           "topics": [
             {
               "title": "从哈密顿力学到统计力学",
