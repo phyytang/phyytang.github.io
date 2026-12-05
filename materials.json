@@ -141,8 +141,13 @@
           "title": "无碰撞粒子体系",
           "file": "materials/Mechanics/无碰撞粒子体系.md",
           "available": true,
-          "updated": "2026-11-30",
+          "updated": "2026-12-05",
           "topics": [
+            {
+              "title": "连续性方程",
+              "file": "materials/Mechanics/连续性方程.md",
+              "updated": "2026-12-05"
+            },
             {
               "title": "从哈密顿力学到统计力学",
               "file": "materials/Mechanics/从哈密顿力学到统计力学.md",

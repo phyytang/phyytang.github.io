@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在星系里圈出一块区域，里面的恒星数可以随时间改变。只要恒星在所考察的时间内没有产生或消失，数目改变多少，就可以由穿过边界的恒星数算出。把这条守恒关系写到空间中的每一点，就得到连续性方程。讲义把同一种计数方法用在六维相空间，再由此求出三维…">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://phyytang.github.io/teaching/notes/Mechanics/%E8%BF%9E%E7%BB%AD%E6%80%A7%E6%96%B9%E7%A8%8B.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="连续性方程 · 理论力学">
+  <meta property="og:description" content="在星系里圈出一块区域，里面的恒星数可以随时间改变。只要恒星在所考察的时间内没有产生或消失，数目改变多少，就可以由穿过边界的恒星数算出。把这条守恒关系写到空间中的每一点，就得到连续性方程。讲义把同一种计数方法用在六维相空间，再由此求出三维…">
+  <meta property="og:url" content="https://phyytang.github.io/teaching/notes/Mechanics/%E8%BF%9E%E7%BB%AD%E6%80%A7%E6%96%B9%E7%A8%8B.html">
+  <meta property="og:site_name" content="phyytang · 课程与讲义">
+  <title>连续性方程 · 理论力学 · phyytang</title>
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="../../../vendor/katex/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=0088aa9209fe">
+  <script defer src="../../../vendor/marked/lib/marked.umd.js"></script>
+  <script defer src="../../../vendor/dompurify/dist/purify.min.js"></script>
+  <script defer src="../../../vendor/katex/dist/katex.min.js"></script>
+  <script defer src="../../../assets/site.js?v=0fe0f9889e86"></script>
+  <script defer src="../../../assets/visits.js?v=7fd897b610da"></script>
+</head>
+<body data-root="../../../" data-note="materials/Mechanics/连续性方程.md">
+  <a class="skip-link" href="#main">跳转到正文</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../../../teaching/"><span class="brand-mark" aria-hidden="true">p.</span> phyytang <span class="brand-divider">/</span> 教学</a>
+    <nav aria-label="主导航"><a href="../../../">个人主页</a><a href="../../../teaching/">课程目录</a></nav>
+  </header>
+  <main id="main" class="wrap">
+    
+    <section id="reader" aria-label="讲义阅读">
+      <div class="reader-toolbar"><a id="reader-back" href="../../../teaching/courses/theoretical-mechanics/">← 理论力学目录</a><button id="toc-toggle" class="toc-toggle" type="button" hidden aria-expanded="false" aria-controls="outline">本页目录</button></div>
+      <p id="note-meta" class="note-meta" hidden></p>
+      <p id="reader-status" role="status" hidden></p>
+      <div class="reading-layout"><article id="note" class="markdown-body" aria-label="讲义正文" data-prerendered><h1 id="连续性方程">连续性方程</h1>
+<p>无碰撞粒子体系拓展阅读</p>
+<p>在星系里圈出一块区域，里面的恒星数可以随时间改变。只要恒星在所考察的时间内没有产生或消失，数目改变多少，就可以由穿过边界的恒星数算出。把这条守恒关系写到空间中的每一点，就得到连续性方程。讲义把同一种计数方法用在六维相空间，再由此求出三维空间的数密度如何演化。</p>
+<h2 id="一从边界通量到三维连续性方程">一、从边界通量到三维连续性方程</h2>
+<p>在三维空间中取一个固定的区域 V。记恒星的空间数密度为 \nu(\vec x,t)，区域内的总数就是</p>
+<p>先看边界 \partial V 上的一小块面积 dS，其外法向单位矢量为 \hat n。若这一小块附近的恒星都以速度 \vec v 运动，在很短的时间 \Delta t 内，能穿过它的恒星来自一层紧贴边界的薄层。薄层沿法向的厚度约为 |\vec v\cdot\hat n|\Delta t。将薄层体积乘以数密度，就得到穿过这块面积的恒星数。规定流出取正、流入取负，单位面积、单位时间的净流出数为 \nu\vec v\cdot\hat n。速度沿边界的分量平行于该面，对通量的贡献为零。</p>
+<p>固定区域的边界通量。左图显示流入和流出时外法向与通量的夹角，右图显示斜向流出的粒子来自边界内侧的一层薄层。</p>
+<p>图 1. 左图中两处的法向都朝向区域外侧，流入和流出由 \vec j\cdot\hat n 的符号区分。右图以单一速度向外运动为例，阴影薄层在 \Delta t 内扫过面积 dS。</p>
+<p>同一个位置的恒星可以有不同的速度。按讲义的记号，f(\vec x,\vec v,t)\,d^3\vec v 是速度落在 d^3\vec v 内的那部分恒星的空间数密度。把所有速度组的贡献相加，就得到总数密度 \nu 和总数通量 \vec j。</p>
+<p>例如，在某处若两群恒星的数密度相等、速度大小相同且方向相反，它们的通量正好抵消，\vec j=0。此时仍有恒星沿两个方向穿过这个位置。</p>
+<h3 id="从积分形式到微分形式">从积分形式到微分形式</h3>
+<p>把边界上所有小面积元的通量加起来。若算出的净流出率为正，N_V 就在减少，因此</p>
+<p>左边的积分区域固定，时间导数可以移入积分。右边用高斯散度定理，把封闭曲面的通量写为体积分。将两边合并得到</p>
+<p>这里 V 可以任意选取。若括号内的量在某一点为正，且在该点附近连续，就可以取一个足够小的区域，使它在整个区域内都为正，积分也就为正。为负时同理。因此括号内的量逐点为零，代入 \vec j=\nu\overline{\vec v} 得</p>
+<p>这条式子可以直接用来判断某处的密度如何变化。若 \nabla_{\vec x}\cdot\vec j&gt;0，该点附近的小区域有净流出，数密度随时间下降。</p>
+<h2 id="二六维相空间中的连续性方程">二、六维相空间中的连续性方程</h2>
+<p>在无碰撞近似下，每颗恒星沿平滑势 \Phi(\vec x,t) 决定的轨道运动。用讲义的记号，相点的位置 \vec w 和运动速度 \dot{\vec w} 为</p>
+<p>现在取一个固定的六维区域 W。区域内的恒星数为 \int_W f\,d^6\vec w，其中 d^6\vec w=d^3\vec x\,d^3\vec v。相空间中的数通量为 f\dot{\vec w}。恒星可以因位置改变穿过 W 的边界，也可以因速度改变穿过边界。依照三维情形的计数方法，</p>
+<p>其中 \hat n_w 为六维坐标中的外法向，dS_w 为边界面积元。由六维散度定理，再利用 W 的任意性，得到</p>
+<p>展开两个散度时，\nabla_{\vec x}\cdot\vec v=0，因为计算 \vec x 偏导时保持独立坐标 \vec v 不变。又因为 \dot{\vec v}=-\nabla_{\vec x}\Phi 只依赖于位置和时间，\nabla_{\vec v}\cdot\dot{\vec v}=0。因此，相空间流的散度为零，连续性方程化为</p>
+<p>这里的 d/dt 沿恒星的相空间轨道计算。等式说明，跟着一颗恒星沿轨道走，它所在相点处的 f 保持不变。在固定的 (\vec x,\vec v) 处，随时间经过这里的是不同的相点，\partial f/\partial t 可以非零。</p>
+<h2 id="三对速度积分回到三维空间">三、对速度积分，回到三维空间</h2>
+<p>如果只问恒星在不在区域 V，就必须数进去所有速度的恒星。数学上，这等于对六维连续性方程在整个速度空间积分。在分布函数足够光滑、积分收敛并允许交换积分与微分时，时间项给出 \partial\nu/\partial t，位置通量项给出 \nabla_{\vec x}\cdot(\nu\overline{\vec v})。</p>
+<p>以一个位置坐标 x 和一个速度坐标 v 表示相空间。固定位置区间的两端对应左右边界，有限速度区间的两端对应上下边界。</p>
+<p>图 2. 用一维位置和一维速度画出固定的相空间区域。左右边界的蓝色箭头表示位置方向的运动分量，恒星由此进出空间区域。上下边界的红色箭头表示速度方向的运动分量，图中以加速度为正为例，恒星由此进出暂时选定的速度范围。</p>
+<p>速度通量项可以先在速度球 B_L=\{\vec v:|\vec v|\le L\} 上积分。记速度球边界的外法向为 \hat n_v，由速度空间的散度定理，</p>
+<p>若 f 在大速度处衰减得足够快，右边的通量在 L\to\infty 时趋于零。对本章的引力加速度，一个充分条件是 L^2f\to0 在速度球面上对各方向一致成立。把速度分成许多小区间看，也能理解这一结果。引力加速让恒星离开一个速度区间的同时进入另一个区间，这两个区间在共同边界上的通量符号相反。加总后只剩最外侧的速度边界。</p>
+<p>于是，对速度积分得到的方程与第一节一致：</p>
+<p>这一步就是讲义金斯方程一节的零阶速度矩，即乘以 1 后对速度积分。若每颗恒星的质量均为 m，把整个方程乘以 m，再用 \rho=m\nu，就得到质量密度的连续性方程。</p></article><aside id="outline" class="outline" aria-label="本页目录" hidden><p class="eyebrow">本页目录</p><nav id="toc" aria-label="章节导航"></nav></aside></div>
+      <nav id="pager" class="pager" aria-label="上一篇与下一篇" hidden></nav>
+    </section>
+    <noscript><p>在线阅读需要启用 JavaScript。你也可以<a href="https://github.com/phyytang/phyytang.github.io/tree/main/materials">在 GitHub 上查看讲义</a>。</p></noscript>
+  </main>
+  <button id="to-top" class="to-top" type="button" hidden aria-label="回到顶部">↑</button>
+  <footer class="site-footer wrap">
+    <div class="footer-meta"><span>© Yong Tang · 讲义采用 <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 许可（第三方素材除外）</span><a href="../../../teaching/?note=materials/copyright.md">版权与使用说明</a></div>
+  </footer>
+</body>
+</html>
