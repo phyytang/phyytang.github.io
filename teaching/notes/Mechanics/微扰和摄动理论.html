@@ -207,12 +207,12 @@
 <p>所以 E\propto e^{-2\lambda t}，振幅 a\propto e^{-\lambda t}，与欠阻尼解一致。一个周期 T=2\pi/\omega_0 内损失的能量比例为</p>
 <p>即 Q\approx2\pi\times\dfrac{\text{储存的能量}}{\text{每周期损失的能量}}；振幅每个周期衰减为原来的 e^{-\lambda T}=e^{-\pi/Q}。Q 的这两种理解方式在后面的天体物理例子中都会用到。</p>
 <h3 id="有阻尼的强迫振动">有阻尼的强迫振动</h3>
-<p>把前两节结合起来：方程 \ddot x+2\lambda\dot x+\omega_0^2x=\dfrac fm\cos(\gamma t+\beta) 的齐次解按 e^{-\lambda t} 衰减（称为暂态），足够长时间后只剩下与外力同频率的稳态解，其振幅为</p>
-<p>在 \gamma=\omega_0 附近，b 有一个高度约 f/(2m\lambda\omega_0) 的峰，不再发散。这说明上一节共振时振幅线性增长不会无限继续：摩擦吸收能量的速率随振幅的平方增大，最终与外力输入功率平衡。峰的宽度约为 2\lambda，即 Q 越大，共振峰越尖锐。详见 [1, §25–26]。</p>
+<p>把前两节结合起来：方程 \ddot x+2\lambda\dot x+\omega_0^2x=\dfrac fm\cos(\gamma t+\beta) 的齐次解在 \lambda&gt;0 时衰减（称为暂态），足够长时间后只剩下与外力同频率的稳态解，其振幅为</p>
+<p>当 0&lt;\lambda&lt;\omega_0/\sqrt{2} 时，对振幅公式求极值可得峰位 \gamma_{\rm peak}=\sqrt{\omega_0^2-2\lambda^2}。在弱阻尼极限，峰位接近 \omega_0，峰高约为 f/(2m\lambda\omega_0)，而 b^2 的半高全宽约为 2\lambda。这说明上一节共振时振幅线性增长不会无限继续：摩擦吸收能量的速率随振幅的平方增大，最终与外力输入功率平衡。详见 [1, §25–26]。</p>
 <p>外力写成 \dfrac fm\cos\gamma t=\operatorname{Re}\Bigl[\dfrac fm e^{i\gamma t}\Bigr]。方程是实系数线性的，可以先求复方程的解再取实部。令 x=\operatorname{Re}\bigl[B\,e^{i\gamma t}\bigr]，代入得</p>
-<p>稳态解为 x=b\cos(\gamma t-\delta)（这里外力的初相位取为零）。相位滞后 \delta 从低频时的 0（跟随外力），经过共振时的 \pi/2，增大到高频时的 \pi（与外力反相）。共振时位移滞后 \pi/2，意味着速度与外力同相，外力始终做正功，这是共振时吸收功率最大的原因。</p>
+<p>稳态解为 x=b\cos(\gamma t-\delta)（这里外力的初相位取为零）。相位滞后 \delta 从低频时的 0（跟随外力），经过 \gamma=\omega_0 时的 \pi/2，增大到高频时的 \pi（与外力反相）。对稳态运动取周期平均，输入功率等于阻尼耗散功率 \langle P\rangle=2m\lambda\langle\dot x^2\rangle=m\lambda\gamma^2 b^2，在 \gamma=\omega_0 时达到最大值，此时速度与外力同相。</p>
 <p>在共振附近用 \omega_0^2-\gamma^2\approx2\omega_0(\omega_0-\gamma)，</p>
-<p>峰高为 f/(2m\lambda\omega_0)=Q\cdot\dfrac{f}{m\omega_0^2}，即静态位移 f/(m\omega_0^2) 的 Q 倍。b^2（正比于能量）是一个洛伦兹线型，在 |\omega_0-\gamma|=\lambda 处降到峰值的一半，所以能量共振峰的半高全宽为</p>
+<p>在此近似下，峰高为 f/(2m\lambda\omega_0)=Q\cdot\dfrac{f}{m\omega_0^2}，即静态位移 f/(m\omega_0^2) 的 Q 倍。b^2 近似为洛伦兹线型，在 |\omega_0-\gamma|=\lambda 处降到峰值的一半，所以 b^2 的半高全宽为</p>
 <p>自由振动衰减的快慢（\lambda）和共振峰的宽度（2\lambda）是同一件事的两面：一个“振得越久”的系统，对频率的选择也越挑剔。</p>
 <p>振幅较大时，还要考虑“微小振动近似的适用范围”一节中的非谐项。以 \ddot x+2\lambda\dot x+\omega_0^2x+\beta x^3=\dfrac fm\cos\gamma t 为例，固有频率随振幅变化，\omega(a)\approx\omega_0+\dfrac{3\beta a^2}{8\omega_0}，于是共振峰沿这条“骨架线”向一侧弯曲（\beta&gt;0 时弯向高频）。外力足够强时，同一个 \gamma 对应三个稳态振幅，其中中间一个不稳定，缓慢扫频时振幅会突然跳跃，并出现滞后（升频和降频时跳跃的位置不同）。这也说明，非线性会使系统偏离共振，从而限制振幅的增长，这与柯克伍德空隙一节中“振动频率开始依赖于振幅”是同一类效应 [1, §29]。</p>
 <p>设稳态解近似为 x=a\cos(\gamma t-\delta)。利用 \cos^3\theta=\tfrac34\cos\theta+\tfrac14\cos3\theta，略去三倍频项，</p>
@@ -276,21 +276,21 @@
 <p>下面的动画是一个摆长按 l=l_0(1+0.05\cos2\omega_0t) 变化的单摆，相当于荡秋千的人在最低点站起、在最高点蹲下。摆长只变化 \pm5\%，但调制频率是固有频率的两倍、相位又恰好合适，摆幅便从 3^\circ 指数增长。</p>
 <p>设 \omega(t) 是频率为 \gamma、周期为</p>
 <p>的周期函数：</p>
-<p>由于方程在 t\to t+T 下不变，若 x(t) 是解，则 x(t+T) 也是解。取两个独立解 x_1,x_2，则 x_1(t+T),x_2(t+T) 必为 x_1(t),x_2(t) 的线性组合。可以选择一组新的基解（相当于对角化“平移一个周期”这一线性变换），使</p>
+<p>由于方程在 t\to t+T 下不变，若 x(t) 是解，则 x(t+T) 也是解。取两个独立解 x_1,x_2，则 x_1(t+T),x_2(t+T) 必为 x_1(t),x_2(t) 的线性组合。当“平移一个周期”的线性变换可对角化时，可以选择一组新的基解，使</p>
 <p>\mu_{1,2} 称为 Floquet 乘子。满足上式的函数可写成 Floquet 形式 [6]</p>
 <p>其中 \Pi_1,\Pi_2 是周期为 T 的函数。这个结论的直观含义是：每过一个周期，解被放大（或缩小）一个固定的倍数 \mu，而在周期内的形状不变。</p>
 <p>由</p>
 <p>两式分别乘以 x_2,x_1 后相减，得 \dfrac{d}{dt}(\dot x_1x_2-\dot x_2x_1)=0，即 Wronskian 为常数：</p>
 <p>在 t\to t+T 下，左边变为原来的 \mu_1\mu_2 倍，而常数不变，这要求</p>
-<p>方程是实的，所以实数解对应两种情形：</p>
+<p>方程系数是实数。对两个不同的乘子，有两种情形：</p>
 <p>1. \mu_1=\mu_2^，于是 |\mu_1|=|\mu_2|=1，解保持有界； 2. \mu_1,\mu_2 为实数且互为倒数，其中一个模大于 1，另一个模小于 1，解含指数增长与衰减分支。</p>
-<p>第二种情形意味着平衡位置 x=0 不稳定：任意小扰动都随时间指数增长，这就是参数共振。</p>
+<p>第二种情形意味着平衡位置 x=0 不稳定：再小的扰动只要含有增长分支，就会随时间指数增长，这就是参数共振。若两个乘子同为 +1 或同为 -1，还要检查单值矩阵能否对角化。不可对角化时，解可含随时间线性增长的项。</p>
 <p>一个等价而便于数值判断的说法是：设 x_1,x_2 为初始条件分别取 (x,\dot x)=(1,0),(0,1) 的两个解，则 \mu 满足 \mu^2-\Delta\mu+1=0，其中 \Delta=x_1(T)+\dot x_2(T) 是“平移一个周期”这一变换矩阵的迹。当 |\Delta|2 时 \mu 为实，解不稳定 [3, §25]。</p>
 <p>任意解由初值 (x(0),\dot x(0)) 线性决定。用上面两个基本解组成矩阵</p>
 <p>“平移一个周期”的变换就是 M=\Phi(T)，称为单值矩阵（monodromy matrix）。Floquet 解是 M 的本征矢，乘子 \mu 是本征值：</p>
 <p>\det M=x_1(T)\dot x_2(T)-x_2(T)\dot x_1(T) 正是 t=T 时的 Wronskian，它守恒且初值为 1，所以 \det M=1，方程化为 \mu^2-\Delta\mu+1=0，\Delta=\operatorname{tr}M。由 \mu=\tfrac12\Delta\pm\sqrt{\tfrac14\Delta^2-1} 即得正文的判据。（\det M=1 是刘维尔定理的体现：相空间面积守恒。有阻尼 2\lambda\dot x 时 Wronskian \propto e^{-2\lambda t}，\det M=e^{-2\lambda T}，相空间面积收缩。）</p>
 <p>不稳定区的位置。 h=0 时 x_1=\cos\omega_0t，x_2=\sin(\omega_0t)/\omega_0，于是 \Delta=2\cos\omega_0T，\mu=e^{\pm i\omega_0T}。只有在 |\Delta|=2，即 \omega_0T=n\pi 时，小的调制才能把 \mu 推离单位圆，使 |\Delta|&gt;2。由 T=2\pi/\gamma 得</p>
-<p>这就是下面“摩擦的影响与高阶共振”一节中各个共振的位置。n=1 时 \mu\approx-1：每过一个调制周期，振动恰好反号，即振动本身的周期是调制周期的两倍。</p>
+<p>这就是下面“摩擦的影响与高阶共振”一节中各个共振的位置。n=1 时 \mu\approx-1：每过一个调制周期，振动变号，振幅同时按 |\mu| 缩放。</p>
 <h3 id="一个典型例子mathieu-方程">一个典型例子：Mathieu 方程</h3>
 <p>上面的一般理论说明了不稳定的解何时出现，但没有告诉我们不稳定区在什么位置、有多宽。要回答这两个问题，需要对一种具体的调制方式作计算。最简单的是正弦调制，取</p>
 <p>后续分析将表明，当</p>
@@ -307,10 +307,10 @@
 <p>振动的相位相对于调制是锁定的。这就像荡秋千：必须在合适的时刻站起和蹲下，节奏不对反而会使摆幅减小（b=a 的解按 e^{-st} 衰减）。</p>
 <p>这是 a,b 的常系数线性方程组，设 a,b\propto e^{st}，其增长率满足</p>
 <p>当</p>
-<p>时，s 为实数，a(t),b(t) 含 e^{st} 型增长因子，发生参数共振；区域之外 s 为虚数，解有界。最大增长率发生在 \varepsilon=0（调制频率恰为 2\omega_0），s_{\max}=h\omega_0/4。可以看到，不稳定区的宽度正比于调制幅度 h。对应的 Floquet 乘子是 \mu_{1,2}=e^{\pm sT}。</p>
+<p>时，s 为实数，a(t),b(t) 含 e^{st} 型增长因子，发生参数共振。在主共振邻域内，若 |\varepsilon|&gt;h\omega_0/2，这一阶近似给出纯虚的 s 和有界的解。最大增长率出现在 \varepsilon=0，为 s_{\max}=h\omega_0/4。一个调制周期 T=2\pi/\gamma 内，包络乘上 e^{\pm sT}，载波 \cos(\gamma t/2)、\sin(\gamma t/2) 同时反号，因此 Floquet 乘子为 \mu_{1,2}\simeq-e^{\pm sT}。</p>
 <p>这一结果与标准形式的 Mathieu 方程 y&#x27;&#x27;+(A-2q\cos2z)y=0 的第一个不稳定区一致：令 z=\gamma t/2，则 A=4\omega_0^2/\gamma^2，|q|\approx h/2，第一个不稳定区为 |A-1|&lt;|q|，在 \gamma=2\omega_0+\varepsilon 附近化为 |\varepsilon|&lt;h\omega_0/2，与上式相同 [5]。</p>
 <h3 id="摩擦的影响与高阶共振">摩擦的影响与高阶共振</h3>
-<p>计入摩擦（阻尼系数 \lambda）后，解多了因子 e^{-\lambda t}，只有 s&gt;\lambda 时才不稳定。于是不稳定区变窄为</p>
+<p>在弱阻尼的主共振近似下，解多了因子 e^{-\lambda t}，只有 s&gt;\lambda 时才不稳定。于是不稳定区变窄为</p>
 <p>在 \varepsilon=0 处出现共振的阈值 h&gt;4\lambda/\omega_0：调制幅度必须大到足以抵消摩擦的耗散。这与强迫共振不同，那里无论外力多弱，共振时振幅总会增长。另外，参数共振不只出现在 \gamma\approx2\omega_0，还出现在 \gamma\approx2\omega_0/n（n=1,2,\ldots）附近，但 n 越大，不稳定区越窄，宽度正比于 h^n [1, §27]。</p>
 <p>把所有不稳定区画在“调制频率–调制幅度”平面上，就得到 Mathieu 方程的稳定图（Ince–Strutt 图）。下图由数值计算单值矩阵的迹 \Delta 得到：红色区域是无阻尼时的不稳定区，从 \gamma=2\omega_0/n 处的横轴伸出一串“舌头”；n=1 的舌头与慢变振幅法给出的边界 |\varepsilon|4\lambda/\omega_0，较窄的高阶舌头需要大得多的调制幅度才会失稳。</p>
 <h3 id="参数共振在宇宙学中的应用">参数共振在宇宙学中的应用</h3>
