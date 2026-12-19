@@ -80,13 +80,14 @@
 <p>或简记为</p>
 <p>称为拉格朗日量（Lagrangian）或者简称为拉氏量。</p>
 <p>拉氏量 L 可以先理解为一个“待确定”的函数——我们暂时不知道它具体的表达式，只知道它由广义坐标、广义速度和时间构成。后面会看到，对自由质点而言 L=\frac12mv^2（即动能），而对一般的保守系统 L=T-V（动能减势能）。之所以先讲最小作用量原理再给出 L 的具体形式，是为了强调这个原理本身的普适性：只要知道了系统的 L，接下来的推导对任何力学系统都是一样的。</p>
-<p>并且系统的运动还要满足以下条件：假设在时刻 t=t_1 和 t=t_2，系统的位置由两组坐标 q(t_1) 和 q(t_2) 确定 (固定初态和末态的位置)，那么系统在这两个位置之间的运动使得积分</p>
-<p>取最小值（更准确地说，取极值）。S 称为作用量(action)。</p>
-<p>这里“取极值”而不是严格意义上的“取最小值”，是因为最小作用量原理这个名字是历史遗留（源自莫佩尔蒂 Maupertuis 在 18 世纪提出的最小作用量思想。莫佩尔蒂和欧拉所说的“作用量”是 \int p\,dq 形式的简略作用量；本章使用的 S=\int L\,dt 及其平稳条件由哈密顿在 1834 年提出，因此这一表述也称为哈密顿原理），更准确的说法应该是平稳作用量原理（principle of stationary action）：真实路径使 S 关于任意微小变化的一阶变化为零，可能是极小值，也可能是鞍点。物理系统实际选择的正是这样一条“平稳”路径。</p>
+<p>固定起止时刻 t_1,t_2 和两端位置 q(t_1),q(t_2)。对每条满足这些条件的允许路径，定义它的作用量</p>
+<p>把真实路径 q(t) 改成 q(t)+\varepsilon\eta(t)，其中 \eta(t_1)=\eta(t_2)=0。对任意允许的扰动，都有</p>
+<p>这就是哈密顿原理。真实路径使作用量取驻值。只知道一阶变分为零，还不能判断路径稍微改变后作用量是增大还是减小。</p>
+<p>“最小作用量”沿用了历史上的名称。莫佩尔蒂和欧拉讨论的是 \int p\,dq 形式的简略作用量，本章采用哈密顿的固定时刻变分。下文仍沿用这一章名，计算时用式（1.1）。</p>
 <p>真实路径什么时候确实是“最小”？下面的动画以谐振子为例，固定两个端点，把真实路径加上一个形如 \varepsilon\sin(\pi t/t_2) 的扰动，画出作用量随 \varepsilon 的变化。时间间隔较短时（上排），任何扰动都使 S 增大，真实路径是最小值；时间间隔超过半个振动周期后（下排），这个扰动反而使 S 减小，真实路径只是一个鞍点，但一阶变化仍然为零，运动方程照样成立。定量的分析见后文“泛函导数”一节的进阶折叠块。</p>
-<p>L 只依赖于 q、\dot q（以及 t），不含 \ddot q 等更高阶导数，因为系统的力学状态完全由坐标和速度确定。</p>
-<p>设 q(t) 是使 S 取最小值的函数，那么用任意函数</p>
-<p>代替 q(t)，都会使 S 增大（极值情形下，一阶变化为零）。\delta q(t) 称为变分，它也是一个函数。函数 \delta q(t) 在 t_1 到 t_2 的整个时间内都是小量，一般情况下其高阶幂次可以忽略；由于端点 q(t_1) 和 q(t_2) 固定，故端点处的变分为0，直观上可以把 \delta q(t) 想象成把真实轨迹 q(t) 稍微“掰弯”一点点得到的邻近轨迹与原轨迹之间的差，如下图所示；端点固定意味着所有这些“邻近轨迹”都必须和真实轨迹一样从同一个初始点出发、到达同一个终点。</p>
+<p>本章讨论由坐标和速度给定初态的常规力学系统，取 L=L(q,\dot q,t)。</p>
+<p>现在从驻值条件推出运动方程。用邻近的允许路径</p>
+<p>代替真实路径 q(t)，其中 \delta q(t)=\varepsilon\eta(t)。改变 \varepsilon 的正负，可以把这条路径向两侧挪动。作用量中正比于 \varepsilon 的项必须为零。由于端点固定，</p>
 <p>S 的增量为</p>
 <p>因此最小作用量原理可写为</p>
 <p>可以类比函数泰勒展开的操作，只保留一阶变分项，上述最小作用量原理可写成</p>
@@ -115,14 +116,15 @@
 <p>上一小节把自由质点的拉氏量限制为 L(v^2) 的形式，这里用伽利略相对性原理把它完全确定下来。结果是熟悉的动能 \frac12mv^2。也就是说，动能的形式不是一个定义，而是时空对称性的推论。</p>
 <p>设 L=L(v^2)。利用伽利略相对性原理来确定这一依赖关系。</p>
 <p>惯性系 K 以无穷小速度 \vec\varepsilon 相对另一惯性系 K&#x27; 运动，则有</p>
-<p>拉氏量 L(v^2) 经过伽利略变换后得到 L&#x27;。由于在所有惯性系中运动方程的形式相同，如果 L&#x27; 与 L(v^2) 存在差异，只能相差某个关于时间和坐标的函数的全导数：</p>
+<p>现在对自由质点的作用量提出一个对称性要求。换到另一个惯性系后，任意试探路径的作用量至多改变一个只由端点决定的量。固定端点做变分时，这一项不参与比较。相应地，L&#x27;-L=dF(\vec r,t)/dt。先把变换后的速度代入拉氏量</p>
 <p>\vec\varepsilon 是无穷小量，故可忽略高阶项，只保留一阶项：</p>
-<p>由于 \vec v=d\vec r/dt 是全导数项，只有当 \partial L/\partial v^2 不依赖于速度，即为常数时，上式第二项才是全导数。因此</p>
+<p>对任意试探路径，dF/dt=\partial_tF+\nabla F\cdot\vec v 对速度至多一次。上式的一阶改变量在 \vec v=0 时为零，故 \partial_t F=0。再沿 \vec\varepsilon 的方向改变速率，便看出 \partial L/\partial v^2 必须与速率无关。因此</p>
 <p>于是可取</p>
 <p>其中 m 为常数（质量）。</p>
 <p>这个结果值得说明下：我们没有假设任何关于“力”的概念，仅仅从时空的对称性（均匀性、各向同性）和伽利略相对性原理出发，就推导出了自由质点的拉氏量正比于速度平方——而这恰好就是我们熟悉的动能 T=\frac12mv^2。比例系数 m（质量）在这里是作为一个待定常数出现的，不同的质点可以有不同的 m。</p>
 <p>验证：若 \vec v&#x27;=\vec v+\vec V，其中\vec V为常数，则</p>
 <p>全导数项 \dfrac{d}{dt}f(\vec r,t) 不改变运动方程。</p>
+<p>仅知道自由质点做匀速运动够吗？ 试取 L=mv^2/2+\kappa(v^2)^2，m,\kappa&gt;0。此时 \boldsymbol p=(m+4\kappa v^2)\boldsymbol v，动量不变仍意味着速度不变。但把 \boldsymbol v 换成 \boldsymbol v+\boldsymbol u，差值里有 4\kappa v^2\boldsymbol v\cdot\boldsymbol u。而 dF(\boldsymbol r,t)/dt=\partial_tF+\boldsymbol v\cdot\nabla F 至多含速度的一次项。可见，对任意路径都只改变端点项，比要求自由质点的轨迹仍为直线更强。</p>
 <p>对于多粒子自由运动，设粒子的质量为 m_a、速度为 \vec v_a，则可选取拉氏量</p>
 <p>在不同坐标系中，单粒子的自由拉氏量可写为</p>
 <p>线元在直角坐标、柱坐标和球坐标中分别为</p>
@@ -189,9 +191,9 @@
 <p>一阶变分为零只说明真实路径是平稳点；它是不是极小，要看二阶变分的符号，就像多元函数要看海森矩阵是否正定。</p>
 <p>以谐振子 L=\frac12m\dot q^2-\frac12kq^2 为例，\omega=\sqrt{k/m}。拉氏量是二次的，所以展开到二阶是精确的：对满足 \eta(t_1)=\eta(t_2)=0 的任意 \eta，</p>
 <p>记 \tau=t_2-t_1，把 \eta 展开为傅里叶正弦级数 \eta=\sum_{n\geq1}b_n\sin\bigl(n\pi(t-t_1)/\tau\bigr)，利用正交性，</p>
-<p>若 \tau0，真实路径确实使作用量取极小。 若 \tau&gt;\pi/\omega，至少 n=1 这一项为负，沿这个方向 S 减小，真实路径只是鞍点。</p>
+<p>\tau\pi/\omega 时，只要连接两端的经典路径存在，n=1 的系数为负，而足够大的 n 对应正系数。沿不同方向扰动，作用量可增可减，故为鞍点。</p>
 <p>动画中 m=k=1，扰动正是 n=1 的模式：\tau=2 时 \delta^2S=\frac{2}{2}\bigl[(\pi/2)^2-1\bigr]\approx1.47，\varepsilon=0.5 时 S 增加约 0.18；\tau=4 时 \delta^2S\approx-0.77，S 减少约 0.10，与图中一致。</p>
-<p>临界时间 \tau=\pi/\omega 有清楚的物理意义：从同一点 q_1 出发、初速度 v_0 不同的所有谐振子轨道 q(t)=q_1\cos\omega(t-t_1)+(v_0/\omega)\sin\omega(t-t_1)，经过半个周期后都汇聚到同一点 -q_1（与起点关于平衡位置对称；只有起点就在平衡位置时，汇聚点才是平衡位置本身）。这样的点称为起点的共轭点（动力学焦点）。一般地，只要两端点之间不含共轭点，真实路径就是作用量的极小值；越过共轭点后就不再是极小。所以“最小作用量原理”中的“最小”只在足够短的时间内成立，严格的表述是“平稳作用量”。</p>
+<p>临界时间 \tau=\pi/\omega 有清楚的物理意义：从同一点 q_1 出发、初速度 v_0 不同的所有谐振子轨道 q(t)=q_1\cos\omega(t-t_1)+(v_0/\omega)\sin\omega(t-t_1)，经过半个周期后都汇聚到同一点 -q_1（与起点关于平衡位置对称；只有起点就在平衡位置时，汇聚点才是平衡位置本身）。这样的点称为起点的共轭点（动力学焦点）。对一般光滑的固定端点变分问题，若沿轨道的速度海森矩阵正定，且从起点出发在 (t_1,t_2] 内没有共轭点，经典轨道给出弱局部极小。若第一个共轭点恰在终点，二阶变分有零模，一般还要检查高阶项。若它已落在区间内部，就存在使作用量减小的变分方向。</p>
 <p>数学工具已经齐备，下一节把它们用到作用量上。</p>
 <h2 id="欧拉拉格朗日方程">欧拉–拉格朗日方程</h2>
 <p>Euler-Lagrange Equation</p>
@@ -285,7 +287,7 @@
 <p>例：</p>
 <p>则</p>
 <p>思考：如果 T 不是关于 \dot{\vec x}_i（或广义速度 \dot q_i）的二次齐次函数，E 和 H 是否相等？</p>
-<p>回到 H 的定义 H=\sum_i \dot q_i\,\partial L/\partial\dot q_i-L。若 V 不依赖速度，且 T 是 \dot q_i 的二次齐次函数，则由欧拉齐次函数定理（见“位力定理”一节的折叠块）\sum_i\dot q_i\,\partial T/\partial \dot q_i=2T，从而 H=2T-(T-V)=T+V=E。否则，只要 \partial L/\partial t=0，H 仍然守恒，但它不再等于系统的总能量 E。</p>
+<p>回到 H 的定义 H=\sum_i \dot q_i\,\partial L/\partial\dot q_i-L。若 V 不依赖速度，且 T 是 \dot q_i 的二次齐次函数，则由欧拉齐次函数定理（见“位力定理”一节的折叠块）\sum_i\dot q_i\,\partial T/\partial \dot q_i=2T，从而 H=2T-(T-V)=T+V=E。更一般地，只要 \partial L/\partial t=0，H 就守恒。它是否等于惯性系中的机械能，还要用具体的 T、V 检查。</p>
 <p>例：转动直杆上的小珠。 光滑直杆在水平面内以恒定角速度 \omega 转动，小珠沿杆滑动，以到转轴的距离 r 为广义坐标：</p>
 <p>T 中含有与速度无关的项 \frac12m\omega^2r^2，不是 \dot r 的二次齐次函数。H 守恒，而能量 E=T 随着小珠外滑不断增大，增加的能量来自维持杆匀速转动的外力矩所做的功。同类的情况还有转动参照系中的运动（“中心力场”一章的雅可比积分）以及约束随时间变化的系统。</p>
 <h3 id="空间平移不变性与动量守恒">空间平移不变性与动量守恒</h3>
@@ -409,7 +411,7 @@
 <p>将上式对时间求平均。定义</p>
 <p>如果 f(t) 是某个有界函数 F(t) 对时间的全导数，则 f(t) 的时间平均等于零：</p>
 <p>取</p>
-<p>由于系统在有限范围内运动，\vec r_a 有界；相应地 \vec p_a 有界，故 F(t) 有界。于是全导数项的时间平均为零，并由 \dot{\vec p}_a=-\partial V/\partial\vec r_a 得</p>
+<p>令 F(t)=\sum_a\vec p_a\cdot\vec r_a。在 [0,\tau] 上平均，\dot F 的平均值就是 [F(\tau)-F(0)]/\tau。只要这一项在 \tau\to\infty 时趋于零，便可以把它消去。位置和动量都有界时自然满足这个条件。若势在某处奇异，单凭位置有界还不能断定动量有界。于是由 \dot{\vec p}_a=-\partial V/\partial\vec r_a 得</p>
 <p>如果势能 V 是所有 \vec r_a 的 k 次齐次函数，则由欧拉齐次函数定理</p>
 <p>对 V(\alpha\vec r_1,\ldots,\alpha\vec r_N)=\alpha^kV(\vec r_1,\ldots,\vec r_N) 两边对 \alpha 求导，再令 \alpha=1：</p>
 <p>本节开头的 \sum_a\vec v_a\cdot\partial T/\partial\vec v_a=2T 是同一个定理用于速度的二次齐次函数 T（k=2）。例如 V=-GMm/r 时 \vec r\cdot\nabla V=GMm/r=-V，k=-1。</p>
@@ -423,10 +425,12 @@
 <p>下图以一条偏心率较大的开普勒轨道为例：动能和势能都随时间剧烈变化，但它们的累积时间平均很快趋于 \overline T=-E、\overline V=2E。</p>
 <p>这与开普勒问题中椭圆轨道（束缚态，E0）的分类是一致的，会在“中心力场”一章看到更完整的对应关系。</p>
 <p>星系团的质量。 设星系团总质量为 M、尺度为 R，处于稳定状态。位力定理 2\overline T=-\overline V 给出量级估计</p>
-<p>\langle v^2\rangle 可以由星系谱线的多普勒位移测出（视向速度弥散 \sigma，\langle v^2\rangle\approx3\sigma^2），R 由图像测出。对后发星系团，\sigma\approx1000 km/s、R\sim1 Mpc，得到 M\sim10^{15} 个太阳质量，远大于星系发光部分所能提供的质量。茨维基在 1933 年正是这样提出了“看不见的物质”，即今天所说的暗物质。</p>
+<p>\langle v^2\rangle 可由星系谱线的多普勒位移估计（直接测得的是一维视向速度弥散 \sigma，假设速度各向同性才有\langle v^2\rangle\approx3\sigma^2），R 由图像测出。对后发星系团，\sigma\approx1000 km/s、R\sim1 Mpc，得到 M\sim10^{15} 个太阳质量，远大于星系发光部分所能提供的质量。茨维基在 1933 年正是这样提出了“看不见的物质”，即今天所说的暗物质。</p>
+<p>这里写成 \overline V\simeq-CGM^2/R 时，C 取决于质量分布和半径的定义，故 M\simeq3\sigma^2 R/(CG)。在作业 9 中取 C 为 1 做量级估算。</p>
 <p>负热容。 对引力系统 \overline T=-E。系统通过辐射损失能量时，E 变得更负，平均动能反而增大：系统越“冷却”（失去能量）越“热”（粒子运动越快）。恒星在辐射中收缩、中心温度升高，最终点燃核聚变，靠的就是这一点。一个日常的例子是低轨道卫星：大气阻力使它损失能量，轨道降低，速度却变得更快。</p>
 <h2 id="小结">小结</h2>
-<p>1. 最小作用量原理。 系统由拉氏量 L(q,\dot q,t) 描述。在端点固定的所有路径中，真实路径使作用量 S=\int_{t_1}^{t_2}L\,dt 取平稳值，\delta S=0。只有在两端点之间不含共轭点时，平稳点才是真正的极小。 2. 欧拉–拉格朗日方程。 \delta S=0 等价于 \dfrac{d}{dt}\dfrac{\partial L}{\partial\dot q_i}-\dfrac{\partial L}{\partial q_i}=0。关键步骤是分部积分，并用端点固定条件去掉边界项。 3. 拉氏量的构造。 惯性系中自由质点的 L=\frac12mv^2 可以由时空的均匀性、各向同性和伽利略相对性原理确定；保守系统的常见形式为 L=T-V。L 加上全导数 \frac{d}{dt}f(q,t) 或整体乘以常数，运动方程都不变。 4. 对称性与守恒量（诺特定理：L 在连续变换 \tilde q_i(q,\xi) 下不变时，Q=\sum_i\frac{\partial L}{\partial\dot q_i}\frac{\partial\tilde q_i}{\partial\xi}\big|_{\xi=0} 守恒）：</p>
+<p>把起止时刻之差记作 \tau。对谐振子，试用 \tau=\pi/(2\omega) 和 \tau=3\pi/(2\omega) 比较同一正弦扰动对作用量的影响。图中位力关系还要求长期平均的边界项消失。</p>
+<p>1. 最小作用量原理。 系统由拉氏量 L(q,\dot q,t) 描述。在端点固定的所有路径中，真实路径使作用量 S=\int_{t_1}^{t_2}L\,dt 取驻值，\delta S=0。二阶变分决定哪些方向使作用量增大或减小，出现零模时还需进一步判断。 2. 欧拉–拉格朗日方程。 \delta S=0 等价于 \dfrac{d}{dt}\dfrac{\partial L}{\partial\dot q_i}-\dfrac{\partial L}{\partial q_i}=0。关键步骤是分部积分，并用端点固定条件去掉边界项。 3. 拉氏量的构造。 惯性系中自由质点的 L=\frac12mv^2 可以由时空的均匀性、各向同性和伽利略变换下作用量至多改变端点项的要求确定；保守系统的常见形式为 L=T-V。L 加上全导数 \frac{d}{dt}f(q,t) 或整体乘以非零常数，运动方程都不变。 4. 对称性与守恒量（诺特定理：L 在连续变换 \tilde q_i(q,\xi) 下不变时，Q=\sum_i\frac{\partial L}{\partial\dot q_i}\frac{\partial\tilde q_i}{\partial\xi}\big|_{\xi=0} 守恒）：</p>
 <p>| 对称性 | 条件 | 守恒量 | |:--|:--|:--| | 时间平移 | \partial L/\partial t=0 | H=\sum_i\dot q_ip_i-L；T 为速度的二次齐次函数且 V 不含速度时 H=E | | 某一坐标平移 | q_i 是循环坐标，\partial L/\partial q_i=0 | 广义动量 p_i=\partial L/\partial\dot q_i | | 整体空间平移 | 封闭系统 | 总动量 \vec P=\sum_a\vec p_a | | 空间转动 | 各向同性 | 角动量 \vec L=\sum_a\vec r_a\times\vec p_a | | 伽利略变换 | L 只改变一个全导数 | \vec P\,t-M\vec R，即质心匀速运动 |</p>
 <p>5. 运动积分的数目。 s 个自由度的封闭系统局部有 2s-1 个独立运动积分；全局单值的至多 2s-1 个。中心势一般有 4 个，开普勒势和各向同性谐振子势各多一个，轨道因此闭合。 6. 力学相似性。 若势能是坐标的 k 次齐次函数，几何相似轨道上的时间之比为 t&#x27;/t=(l&#x27;/l)^{1-k/2}：</p>
 <p>| k | 例子 | 结论 | |:--|:--|:--| | 2 | 谐振子 | 周期与振幅无关 | | 1 | 均匀重力场 V=mgz | 下落时间 \propto\sqrt h | | -1 | 引力、库仑势 | P^2\propto a^3（开普勒第三定律） |</p>
@@ -438,9 +442,9 @@
 <p>因为 \delta\dot q=\frac{d}{dt}\delta q：一旦选定了邻近路径 q+\delta q，它的速度也就确定了。正因如此，需要通过分部积分把 \delta\dot q 换成 \delta q；分部积分产生的边界项 \frac{\partial L}{\partial\dot q}\delta q\big|_{t_1}^{t_2}，正是靠端点固定条件 \delta q(t_1)=\delta q(t_2)=0 消去的。</p>
 <p>作用量只改变一个由端点决定的常数 f(q_2,t_2)-f(q_1,t_1)，所以运动方程不变。广义动量变为 p_i+\partial f/\partial q_i，代入 H=\sum_i\dot q_ip_i-L 可得 H\to H-\partial f/\partial t。若 f 不显含 t，H 作为 q,\dot q 的函数不变。</p>
 <p>不一定。H 守恒只要求 \partial L/\partial t=0；H=E 还要求 T 是广义速度的二次齐次函数、V 不依赖速度。转动直杆上的小珠（正文思考题）和转动圆环上的小珠（作业第 8 题）都是 H 守恒而 H\ne E 的例子。</p>
-<p>从同一点出发的邻近真实轨道会在某个时刻重新汇聚，这个汇聚点称为共轭点。端点之间一旦包含共轭点，就存在使二阶变分为负的扰动方向。对谐振子，时间间隔超过半个周期 \pi/\omega 时即是如此。运动方程只依赖一阶变分为零，所以不受影响。</p>
+<p>对谐振子，从同一点出发的轨道在半周期后重新汇聚。这个汇聚点是共轭点。在速度海森矩阵正定的条件下，一旦共轭点落在区间内部，就存在使二阶变分为负的扰动方向。对谐振子，时间间隔超过半个周期 \pi/\omega 时即是如此。运动方程只依赖一阶变分为零，所以不受影响。</p>
 <p>不能。整体平移不变只给出 \sum_i\partial L/\partial\vec x_i=0，即总动量守恒；各质点之间的内力使单个质点的动量改变，但这些改变的和为零。只有当 L 完全不依赖某个 \vec x_i 时，该质点的动量才单独守恒。</p>
-<p>推导中出现全导数项 \frac{d}{dt}\sum_a\vec p_a\cdot\vec r_a。只有当 \sum_a\vec p_a\cdot\vec r_a 有界时，它的长时间平均才为零，这要求运动是有界的。对非束缚系统（例如双曲线轨道），\sum_a\vec p_a\cdot\vec r_a 随时间线性增长，平均值不为零，定理不成立。对星系团这样的实际系统，还要假设它已经处于稳定的位力平衡状态。</p>
+<p>要检查的是 [F(\tau)-F(0)]/\tau\to0，其中 F=\sum_a\vec p_a\cdot\vec r_a。有界性足以保证这个极限，但并非必要。以开普勒抛物逃逸为例，远处 \dot r\propto r^{-1/2}，积分给出 r\propto t^{2/3}，于是 F\propto r\dot r\propto t^{1/3}，除以 t 仍趋于零。双曲逃逸的渐近速度非零，F 却随时间线性增长。用星系团的单次观测代替长时间平均，还要判断它是否已接近位力平衡。</p>
 <p>一般为 4 个：能量和角动量的三个分量。开普勒问题多出拉普拉斯–龙格–楞次矢量。它有三个分量，但与 \vec L 垂直，大小又由 E 和 |\vec L| 决定，所以只贡献一个新的独立积分，即椭圆长轴的方向。这个方向不变，轨道就不进动、能够闭合。</p>
 <h2 id="作业">作业</h2>
 <p>本章作业的目的是巩固最小作用量原理与变分法的计算技巧（第 1、2 题）、欧拉–拉格朗日方程的推导与应用（第 3、7、8 题）、角动量的计算（第 4 题）、对称性与守恒律和位力定理的物理理解（第 5、6、8 题），以及力学相似性和位力定理在天文中的估算（第 9、10 题）。第 11 题是选做的数值练习。每道题后面有折叠的提示，建议先独立尝试，再展开查看，并对照正文中相应的例子检查。</p>
@@ -465,7 +469,7 @@
 <p>a. 写出拉氏量 L(\theta,\dot\theta) 和运动方程；</p>
 <p>b. 求所有平衡位置并讨论其稳定性，说明当 \Omega 越过临界值 \Omega_c=\sqrt{g/a} 时发生了什么；</p>
 <p>c. 计算 H 和小珠的机械能 E=T+V，说明哪一个守恒、为什么 H\ne E，以及 E 的变化来自哪里。</p>
-<p>小珠到转轴的距离为 a\sin\theta，所以 T=\frac12ma^2(\dot\theta^2+\Omega^2\sin^2\theta)，V=-mga\cos\theta。L 不显含 t，故 H=\frac12ma^2\dot\theta^2+V_{\rm eff}(\theta) 守恒，其中 V_{\rm eff}=-\frac12ma^2\Omega^2\sin^2\theta-mga\cos\theta。平衡位置是 V_{\rm eff}&#x27;=0 的点：\theta=0、\theta=\pi，以及 \Omega&gt;\Omega_c 时的 \cos\theta_0=g/(a\Omega^2)。比较 V_{\rm eff}&#x27;&#x27; 的符号可知：\Omega\Omega_c 时最低点失稳，两侧的 \pm\theta_0 变为稳定平衡，这是“对称性自发破缺”的一个力学例子。T 含有与 \dot\theta 无关的项，不是二次齐次函数，所以 E-H=ma^2\Omega^2\sin^2\theta\neq0；E 不守恒，它的变化等于维持圆环匀速转动的外力矩所做的功。</p>
+<p>小珠到转轴的距离为 a\sin\theta，所以 T=\frac12ma^2(\dot\theta^2+\Omega^2\sin^2\theta)，V=-mga\cos\theta。L 不显含 t，故 H=\frac12ma^2\dot\theta^2+V_{\rm eff}(\theta) 守恒，其中 V_{\rm eff}=-\frac12ma^2\Omega^2\sin^2\theta-mga\cos\theta。平衡位置是 V_{\rm eff}&#x27;=0 的点：\theta=0、\theta=\pi，以及 \Omega&gt;\Omega_c 时的 \cos\theta_0=g/(a\Omega^2)。比较 V_{\rm eff}&#x27;&#x27; 的符号可知：\Omega\Omega_c 时最低点失稳，两侧的 \pm\theta_0 变为稳定平衡，这是“对称性自发破缺”的一个力学例子。在临界点 \Omega^2=g/a，二阶导数为零。直接相减得 V_{\rm eff}(\theta)-V_{\rm eff}(0)=\tfrac12 mga(1-\cos\theta)^2=mga\,\theta^4/8+O(\theta^6)。最低点仍稳定，却没有线性回复力，见小振动近似。T 含有与 \dot\theta 无关的项，不是二次齐次函数，所以 E-H=ma^2\Omega^2\sin^2\theta。小珠沿圆环运动时，E 一般不守恒，它的变化等于维持圆环匀速转动的外力矩所做的功。</p>
 <p>9. 用位力定理估算星系团的质量。 某星系团中星系的视向速度弥散为 \sigma=800 km/s，星系团半径约为 1.5 Mpc。</p>
 <p>a. 假设星系团处于位力平衡、速度分布各向同性（\langle v^2\rangle=3\sigma^2），用量级估计 M\sim\langle v^2\rangle R/G 估算其总质量，以太阳质量为单位；</p>
 <p>b. 若该星系团的总光度约为 5\times10^{12} 个太阳光度，恒星的质光比约为 3（以太阳的质光比为单位），估算恒星的总质量，并与 a 的结果比较；</p>
@@ -527,6 +531,7 @@
 <p>代入</p>
 <p>得到</p>
 <h2 id="参考文献与延伸阅读">参考文献与延伸阅读</h2>
+<p>首读建议 固定端点变分可先读 Taylor（2005）第 6–7 章。对称性与守恒量可读 Landau 与 Lifshitz《Mechanics》第 3 版第 1–2 章。</p>
 <p>L. D. Landau, E. M. Lifshitz, Mechanics (Course of Theoretical Physics, Vol. 1), 3rd ed., Butterworth-Heinemann, 1976，第 1–2 章。本章“自由质点的拉氏量”“独立运动积分的数目”“力学相似性”“位力定理”的处理均沿用该书。中译本：朗道、栗弗席兹，《力学》，高等教育出版社。 H. Goldstein, C. Poole, J. Safko, Classical Mechanics, 3rd ed., Addison-Wesley, 2002，第 1–2 章（达朗贝尔原理、哈密顿原理、变分法与守恒律）。 J. R. Taylor, Classical Mechanics, University Science Books, 2005，第 6–7 章（变分法、拉格朗日方程）。 R. P. Feynman, R. B. Leighton, M. Sands, The Feynman Lectures on Physics, Vol. II, Addison-Wesley, 1964，第 19 章 “The Principle of Least Action”。 E. Noether, “Invariante Variationsprobleme”, Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, Math.-Phys. Klasse, 1918, 235–257。诺特定理的原始论文。 F. Zwicky, “Die Rotverschiebung von extragalaktischen Nebeln”, Helvetica Physica Acta 6, 110–127 (1933)。用位力定理估计后发星系团质量。</p></article><aside id="outline" class="outline" aria-label="本页目录" hidden><p class="eyebrow">本页目录</p><nav id="toc" aria-label="章节导航"></nav></aside></div>
       <nav id="pager" class="pager" aria-label="上一篇与下一篇" hidden></nav>
     </section>

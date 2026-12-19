@@ -35,7 +35,7 @@
       <p id="reader-status" role="status" hidden></p>
       <div class="reading-layout"><article id="note" class="markdown-body" aria-label="讲义正文" data-prerendered><h1 id="数学准备">数学准备</h1>
 <p>在《绪论》中，我们将沿单摆的切线投影，消去绳的张力。学到中心力场时，又会用角动量守恒，把三维的轨道问题化到一个平面内。前一步用到矢量的点乘，后一步用到叉乘。本篇从这两种运算讲起，再讨论一个贯穿全课的问题：换了坐标，怎样用新的分量算出同一个长度、同一份功和同一份动能？</p>
-<p>本篇可随课查阅。复习投影、力矩和角动量，可读第 1、2 节；遇到指标求和或极坐标动能，可读第 3、4 节；学习广义力和广义动量时，可读第 5 节。下文用 \boldsymbol M 表示角动量，L 表示拉格朗日量。</p>
+<p>本篇可随课查阅。复习投影、力矩和角动量，可读第 1、2 节；遇到指标求和或极坐标动能，可读第 3、4 节；学习广义力和广义动量时，可读第 5 节。第 6 节用两个小球说明怎样找出简正模。下文用 \boldsymbol M 表示角动量，L 表示拉格朗日量。</p>
 <h2 id="1-点乘与投影">1 点乘与投影</h2>
 <p>设两个非零矢量 \boldsymbol a,\boldsymbol b 之间的夹角为 \gamma。它们的点乘（点积、标量积）定义为</p>
 <p>取 \boldsymbol b 为单位矢量 \boldsymbol n，就得到 \boldsymbol a 沿该方向的有符号分量 a_n=\boldsymbol a\cdot\boldsymbol n。若要求投影矢量，还需乘回单位矢量，得到 a_n\boldsymbol n。取 \boldsymbol b=\boldsymbol a，则 \boldsymbol a\cdot\boldsymbol a=|\boldsymbol a|^2。因此点乘既可取投影，也可求长度。</p>
@@ -62,6 +62,7 @@
 <p>在平面上取 r&gt;0，极角 \phi 用弧度表示。将位置矢量 \boldsymbol r=r(\cos\phi,\sin\phi) 分别对两个坐标求导，得到坐标基矢</p>
 <p>\boldsymbol e_r,\boldsymbol e_\phi 都是单位矢量。沿半径为 r 的圆走过小角度 d\phi，弧长为 r\,d\phi，所以角向坐标基矢的长度是 r。沿轨迹对位置求导可得</p>
 <p>问“角向分量是多少”，须先说明采用哪根基矢。\dot\phi 是坐标基矢的展开系数，量纲是时间的倒数；r\dot\phi 是沿角向单位矢量的投影，量纲是速度。</p>
+<p>同一段圆弧，为什么有两个动量？ 质点在时间 dt 内沿圆周走过 r\,d\phi，切向动量为 mr\dot\phi。广义动量还要与角向坐标基矢做点乘，p_\phi=m\boldsymbol v\cdot\boldsymbol b_\phi=mr^2\dot\phi。前者的量纲是动量，后者的量纲是角动量。</p>
 <h3 id="度量为什么有两个指标">度量为什么有两个指标？</h3>
 <p>设空间点用局部坐标 q^i 表示，坐标基矢为 \boldsymbol b_i=\partial\boldsymbol r/\partial q^i。将位移 d\boldsymbol r=\boldsymbol b_i\,dq^i 与自身点乘，就有</p>
 <p>g_{ij} 是度量张量的分量。给它两个矢量 \boldsymbol A,\boldsymbol B，它便给出一个数 g_{ij}A^iB^j=\boldsymbol A\cdot\boldsymbol B。这个运算对每个输入分别是线性的，叫作双线性型。两个指标分别标明两个输入取哪根基矢。</p>
@@ -82,8 +83,12 @@
 <p>沿半径为 r 的圆作匀速运动，速度在极坐标单位基底中的分量恒定，为什么仍有加速度？从式（8）写出 \boldsymbol e_r=(\cos\phi,\sin\phi) 和 \boldsymbol e_\phi=(-\sin\phi,\cos\phi)，就能看到两根基矢都是时间的间接函数：</p>
 <p>对式（9）求导时，特别留意切向速度项。它给出 (\dot r\dot\phi+r\ddot\phi)\boldsymbol e_\phi-r\dot\phi^2\boldsymbol e_r，最后一项来自切向基矢的转动。加上径向速度项的导数，得到一般平面运动的加速度</p>
 <p>代入匀速圆周运动的条件 \dot r=\ddot r=\ddot\phi=0，剩下的正是指向圆心的 -r\dot\phi^2\boldsymbol e_r。在随位置变化的基底中，求矢量的导数须同时计入分量和基矢的变化；以后学到的协变导数会把这两部分统一写成分量公式。</p>
+<h2 id="6-从对称矩阵到两种振型">6 从对称矩阵到两种振型</h2>
+<p>两颗相同的小球各由一根弹簧连到墙上，中间再用同样的弹簧连接。取两球的纵向位移为坐标，质量矩阵和刚度矩阵为</p>
+<p>用 K 乘 (1,1)^{\mathsf T} 和 (1,-1)^{\mathsf T}，结果分别是原向量的 k 倍和 3k 倍。同相时中间弹簧不伸缩，反相时它也提供回复力。把 \boldsymbol x=\boldsymbol a\cos\omega t 代入 M\ddot{\boldsymbol x}+K\boldsymbol x=0，得到</p>
+<p>两向量各除以 \sqrt{2m} 后满足 \boldsymbol a_i^{\mathsf T}M\boldsymbol a_j=\delta_{ij}。这样归一化，动能中的交叉项自动消失。两球质量不同时，仍用这个质量内积来判断振型的正交性。详见多自由度系统的简谐振动。</p>
 <h2 id="随课速查">随课速查</h2>
-<p>| 在哪一章遇到 | 要回答的问题 | 回看 | |---|---|---| | 绪论 | 单摆的张力为何从虚功方程中消失？改用摆角后，广义力为何具有力矩的量纲？ | 式（3）、第 5 节 | | 最小作用量原理 | 怎样从质点的位置函数写出广义速度前的动能系数？ | 式（13） | | 中心力场 | 何时能将轨道限制在固定平面？极坐标加速度的向心项从哪里来？ | 式（5）、（17） | | 刚体运动 | 如何识别叉乘里哪些指标要求和，哪个指标指明分量？ | 式（7） | | 微扰和摄动理论 | 小振动动能中的质量矩阵从哪里来？ | 式（13），在平衡位置取系数 | | 哈密顿力学 | 为什么坐标速度带上指标，而与它配对的动量带下指标？ | 式（14）至（16） |</p></article><aside id="outline" class="outline" aria-label="本页目录" hidden><p class="eyebrow">本页目录</p><nav id="toc" aria-label="章节导航"></nav></aside></div>
+<p>| 在哪一章遇到 | 要回答的问题 | 回看 | |---|---|---| | 绪论 | 单摆的张力为何从虚功方程中消失？改用摆角后，广义力为何具有力矩的量纲？ | 式（3）、第 5 节 | | 最小作用量原理 | 怎样从质点的位置函数写出广义速度前的动能系数？ | 式（13） | | 中心力场 | 何时能将轨道限制在固定平面？极坐标加速度的向心项从哪里来？ | 式（5）、（17） | | 刚体运动 | 如何识别叉乘里哪些指标要求和，哪个指标指明分量？ | 式（7） | | 微扰和摄动理论 | 小振动动能中的质量矩阵从哪里来？ | 式（13）与第 6 节，在平衡位置取系数 | | 哈密顿力学 | 为什么坐标速度带上指标，而与它配对的动量带下指标？ | 式（14）至（16） |</p></article><aside id="outline" class="outline" aria-label="本页目录" hidden><p class="eyebrow">本页目录</p><nav id="toc" aria-label="章节导航"></nav></aside></div>
       <nav id="pager" class="pager" aria-label="上一篇与下一篇" hidden></nav>
     </section>
     <noscript><p>在线阅读需要启用 JavaScript。你也可以<a href="https://github.com/phyytang/phyytang.github.io/tree/main/materials">在 GitHub 上查看讲义</a>。</p></noscript>

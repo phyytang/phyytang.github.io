@@ -51,6 +51,7 @@
 <p>这对任何 q 都满足中间各质点的方程。剩下的是两端的约定：</p>
 <p>左端要求 x_0=x_1，即 \cos\left(-\tfrac12qa\right)=\cos\left(\tfrac12qa\right)，自动成立（这正是在余弦中取 j-\tfrac12 的原因）； 右端要求 x_{N+1}=x_N，即 \cos\left[\left(N+\tfrac12\right)qa\right]=\cos\left[\left(N-\tfrac12\right)qa\right]，化简为 \sin(Nqa)\sin\tfrac{qa}{2}=0，所以 q=\dfrac{n\pi}{Na}，n 为整数。</p>
 <p>n=0,1,\ldots,N-1 给出 N 个不同的模式。n=N 时所有 x_j=0；而 n 与 2N-n 给出的位移只差一个符号，是同一个模式。所以恰好有 N 个简正模，与自由度的数目相同。</p>
+<p>自由端画在哪里？ 在数轴上从 a/2 开始，每隔 a 放一个点，最后一个点在 (N-1/2)a。首末两点相距 (N-1)a。两端各向外延伸半格，自由边界就落在 0 与 Na，此处余弦波的斜率为零。试取 N=2 画出同向和反向两个振型，检查为何波数公式中出现的是 Na。</p>
 <h2 id="连续极限">连续极限</h2>
 <p>把第 j 个质点的平衡位置记为 x=\left(j-\tfrac12\right)a，链的总长度为 \ell=Na。现在保持 \ell 不变，令 N\to\infty、a=\ell/N\to0。为了得到有意义的极限，各参数要按下面的方式变化：</p>
 <p>质点越分越小，m\to0，但线密度 \mu\equiv m/a 保持不变； 弹簧越截越短。一根弹簧截成两半，每半的劲度系数加倍，劲度系数与长度成反比，所以 \kappa\to\infty，而 T\equiv\kappa a 保持不变。T 具有力的量纲，对弹性棒来说就是杨氏模量乘以截面积； \omega_0^2\equiv k/m 保持不变。对单摆来说 k/m=g/l，本来就与质量无关。</p>
@@ -94,16 +95,17 @@
 <h2 id="天体物理应用金斯不稳定性">天体物理应用：金斯不稳定性</h2>
 <p>如果 k&lt;0 会怎样？把每个摆倒过来（倒立摆），每个质点都受到一个把它推离平衡位置的力，\omega_0^2=k/m&lt;0。由</p>
 <p>可知，长波（小 n）的模式 \omega_n^2&lt;0，按正文中简正模的稳定性判据，这些模式不稳定，振幅指数增长；短波的模式仍然稳定，因为相邻质点之间的弹簧会阻止剧烈的短程形变。</p>
-<p>均匀的自引力气体正是这样一个系统。设平衡密度为 \rho_0，声速为 c_s。在一维情形下，密度扰动 \delta\rho(x,t) 满足（推导见下方）</p>
+<p>均匀的自引力气体正是这样一个系统。设平衡密度为 \rho_0，声速为 c_s。在三维均匀背景上，取只沿 x 方向变化的平面扰动。密度扰动 \delta\rho(x,t) 满足（推导见下方）</p>
 <p>与场方程比较：u\to\delta\rho，c\to c_s，而 \omega_0^2\to-4\pi G\rho_0&lt;0。压强扮演弹簧 \kappa 的角色，抵抗压缩；自引力扮演“倒立摆”的角色：密度稍高的地方吸引更多物质，变得更密。色散关系为</p>
+<p>这里仅将密度扰动产生的引力场计入线性方程。引力仍服从三维泊松方程。c_s^2 来自流体的压强与密度扰动之比。无碰撞恒星系统的速度弥散来自分布函数的二阶矩，要由动力学方程确定响应，不能直接把弥散当成流体声速。</p>
 <p>q 大（波长短）时 \omega^2&gt;0，扰动以声波形式振荡；当 q&lt;q_{\rm J}\equiv\sqrt{4\pi G\rho_0}/c_s 时 \omega^2&lt;0，扰动以增长率 \sqrt{4\pi G\rho_0-c_s^2q^2} 指数增长，即引力坍缩。临界波长称为金斯长度：</p>
 <p>物理图像是：压缩一个尺度为 \lambda 的区域，压强产生的恢复作用 \sim c_s^2/\lambda^2，尺度越大越弱；而引力的作用 \sim G\rho_0 与尺度无关。所以足够大的区域，引力总会胜出。</p>
 <p>数值估计。 分子云中的致密云核，温度约 10\ \text{K}，分子数密度约 10^4\ \text{cm}^{-3}（平均分子质量 2.33\,m_{\rm H}），则 \rho_0\approx4\times10^{-20}\ \text{g/cm}^3，c_s=\sqrt{k_BT/(2.33\,m_{\rm H})}\approx0.19\ \text{km/s}，于是</p>
-<p>增长时间 1/\sqrt{4\pi G\rho_0}\approx2\times10^5 年。比金斯长度大的区域会在几十万年内坍缩，这是恒星形成的起点。金斯在 1902 年得到这一判据 [3]。对恒星系统和暗物质这类无碰撞系统，速度弥散 \sigma 起着声速的作用，相应的讨论见 [4]。（“无碰撞粒子体系”一章中的金斯方程描述的是这类系统的平衡，与这里的金斯不稳定性是不同的问题。）</p>
-<p>一维情形下，气体满足连续性方程、欧拉方程（流体的牛顿第二定律）和泊松方程：</p>
+<p>增长时间 1/\sqrt{4\pi G\rho_0}\approx2\times10^5 年。比金斯长度大的区域会在几十万年内坍缩，这是恒星形成的起点。金斯在 1902 年得到这一判据 [3]。对恒星系统和暗物质这类无碰撞系统，速度弥散 \sigma 也能抑制小尺度引力坍缩，具体响应取决于速度分布，相应的讨论见 [4]。（“无碰撞粒子体系”一章中的金斯方程描述的是这类系统的平衡，与这里的金斯不稳定性是不同的问题。）</p>
+<p>在这个平面扰动中，气体满足连续性方程、欧拉方程（流体的牛顿第二定律）和泊松方程：</p>
 <p>等温气体 p=c_s^2\rho。在静止的均匀状态 \rho=\rho_0、v=0 附近，令 \rho=\rho_0+\delta\rho，\Phi=\Phi_0+\delta\Phi，只保留一阶小量：</p>
 <p>第一式对 t 求导，第二式对 x 求导，消去 v，再用第三式：</p>
-<p>三维的平面波扰动给出同样的结果。</p>
+<p>把波矢转到任意方向，只需将标量波数换成波矢的模，色散关系不变。</p>
 <p>注意。 严格地说，无穷大的静止均匀介质并不是平衡态：泊松方程要求 \nabla^2\Phi_0=4\pi G\rho_0\neq0，引力场不可能处处为零。金斯直接忽略了 \Phi_0，这一做法被戏称为“金斯诈术”（Jeans swindle）。更仔细的处理（例如在膨胀宇宙或转动盘中）给出的判据与上面基本相同，所以结论是可靠的 [4]。</p>
 <h2 id="参考文献与延伸阅读">参考文献与延伸阅读</h2>
 <p>1. A. P. French, Vibrations and Waves (W. W. Norton, 1971). 第 5 章（耦合振子与简正模）、第 6 章（连续体系的简正模与傅里叶分析）。 2. H. Goldstein, C. Poole, J. Safko, Classical Mechanics, 3rd ed. (Addison-Wesley, 2002). §13.1（从离散体系到连续体系的过渡）。 3. J. H. Jeans, “The Stability of a Spherical Nebula,” Phil. Trans. R. Soc. Lond. A 199, 1 (1902). 4. J. Binney, S. Tremaine, Galactic Dynamics, 2nd ed. (Princeton University Press, 2008). 关于金斯不稳定性与“金斯诈术”的章节。 5. D. R. Lorimer, M. Kramer, Handbook of Pulsar Astronomy (Cambridge University Press, 2005). 关于星际色散与色散量的章节。</p></article><aside id="outline" class="outline" aria-label="本页目录" hidden><p class="eyebrow">本页目录</p><nav id="toc" aria-label="章节导航"></nav></aside></div>

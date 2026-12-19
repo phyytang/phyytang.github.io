@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="“哈密顿力学”一章构造哈密顿量时有一个前提：能够从 p_i=\partial L/\partial\dot q_i 反解出全部广义速度，即海森矩阵 W_{ij}=\partial^2L/\partial\dot q_i\partial\…">
+  <meta name="description" content="哈密顿力学中，若速度海森矩阵非奇异，便能在局部由 p_i=\partial L/\partial\dot q_i 光滑地解出速度。若它在一个邻域内秩恒定且不足，哪些动量还能独立指定？本章从这个问题出发。">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://phyytang.github.io/teaching/notes/Mechanics/%E5%93%88%E5%AF%86%E9%A1%BF%E7%BA%A6%E6%9D%9F%E4%B8%8E%E8%87%AA%E7%94%B1%E5%BA%A6.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="哈密顿约束与自由度 · 理论力学">
-  <meta property="og:description" content="“哈密顿力学”一章构造哈密顿量时有一个前提：能够从 p_i=\partial L/\partial\dot q_i 反解出全部广义速度，即海森矩阵 W_{ij}=\partial^2L/\partial\dot q_i\partial\…">
+  <meta property="og:description" content="哈密顿力学中，若速度海森矩阵非奇异，便能在局部由 p_i=\partial L/\partial\dot q_i 光滑地解出速度。若它在一个邻域内秩恒定且不足，哪些动量还能独立指定？本章从这个问题出发。">
   <meta property="og:url" content="https://phyytang.github.io/teaching/notes/Mechanics/%E5%93%88%E5%AF%86%E9%A1%BF%E7%BA%A6%E6%9D%9F%E4%B8%8E%E8%87%AA%E7%94%B1%E5%BA%A6.html">
   <meta property="og:site_name" content="phyytang · 课程与讲义">
   <title>哈密顿约束与自由度 · 理论力学 · phyytang</title>
@@ -38,7 +38,7 @@
 <p>details.derivation { border-left: 3px solid #1f4e9c; background: #f6f8fb; padding: 0.35em 1em; margin: 1em 0; border-radius: 4px; } details.derivation &gt; summary { cursor: pointer; font-weight: 600; color: #1f4e9c; } details.derivation[open] &gt; summary { margin-bottom: 0.5em; } @media print { details.derivation::details-content { content-visibility: visible; display: block; } details.derivation &gt; summary { list-style: none; margin-bottom: 0.5em; } details.derivation &gt; summary::-webkit-details-marker { display: none; } }</p>
 <p>——当勒让德变换失效时</p>
 <p>本章是选读专题，建立在“哈密顿力学”一章的基础上，用到其中的勒让德变换与海森矩阵、正则方程、泊松括号及其性质、“函数 G 通过 \delta f=\varepsilon[f,G] 生成相空间变换”的观点。最后两节用到“球对称黑洞中的粒子运动”一章的度规、固有时和几何单位制，以及“哈密顿力学”中关于克尔黑洞的选读折叠块。除最后一节外，本章只讨论有限自由度的力学系统。</p>
-<p>“哈密顿力学”一章构造哈密顿量时有一个前提：能够从 p_i=\partial L/\partial\dot q_i 反解出全部广义速度，即海森矩阵 W_{ij}=\partial^2L/\partial\dot q_i\partial\dot q_j 非奇异。那里说，海森矩阵奇异“通常不是计算上的偶然，而是在提示拉格朗日量含有约束或规范冗余”，然后就把这种情形放在一边了。本章回来处理它。</p>
+<p>哈密顿力学中，若速度海森矩阵非奇异，便能在局部由 p_i=\partial L/\partial\dot q_i 光滑地解出速度。若它在一个邻域内秩恒定且不足，哪些动量还能独立指定？本章从这个问题出发。</p>
 <p>这不是一个冷僻的技术问题。下面四个问题看起来互不相干，答案却是同一套理论：</p>
 <p>1. “哈密顿力学”一章的奇异例子 L=\frac12m(\dot x_1-\dot x_2)^2 给出 p_1+p_2=0，“不能分别确定 \dot x_1 与 \dot x_2”。那么这个系统到底有几个自由度？ 2. 用直角坐标 (x,y) 描述平面摆，有两个坐标、两个动量，但摆只有一个自由度。哈密顿力学怎样“知道”这一点？ 3. 相对论粒子若用四个时空坐标 x^\mu 描述，会发现哈密顿量恒等于零。运动是从哪里来的？克尔黑洞周围的轨道有四个运动积分，为什么只有三个基本频率？ 4. 电磁势 A_\mu 有 4 个分量，光却只有 2 个偏振；时空度规 g_{\mu\nu} 有 10 个分量，引力波也只有 2 个偏振。多出来的分量去哪了？</p>
 <p>狄拉克（P. A. M. Dirac）和伯格曼（P. G. Bergmann）在 1950 年前后建立的约束哈密顿理论回答了这些问题。它的核心结论可以先用一句话概括：</p>
@@ -55,7 +55,8 @@
 <h2 id="奇异拉格朗日量与初级约束">奇异拉格朗日量与初级约束</h2>
 <h3 id="约束从哪里来">约束从哪里来</h3>
 <p>设拉格朗日量 L(q,\dot q) 有 n 个坐标（为简单起见设它不显含时间）。动量的定义</p>
-<p>可以看作固定 q 时，从速度 (\dot q_1,\ldots,\dot q_n) 到动量 (p_1,\ldots,p_n) 的一个映射，它的雅可比矩阵正是海森矩阵 W_{ij}。若 \det W\neq0，这个映射可逆，每组动量对应唯一的一组速度。若 W 的秩只有 n-k，映射就把 n 维的速度空间“压扁”到一个 n-k 维的曲面上：动量不能任意取值，它们之间存在 k 个独立的关系</p>
+<p>可以看作固定 q 时，从速度 (\dot q_1,\ldots,\dot q_n) 到动量 (p_1,\ldots,p_n) 的一个映射，它的雅可比矩阵正是海森矩阵 W_{ij}。若 \det W\ne0，由逆函数定理可在该点附近唯一解出速度。某一点行列式为零还不能推出约束。例如 L=\dot q^4/4 在 \dot q=0 处海森矩阵为零，但 p=\dot q^3 仍可取任意实数，逆映射在原点不可微。</p>
+<p>以下假设所考察的邻域中 W 保持常秩 n-k，约束面正则。由常秩定理，动量映射的像局部为 n-k 维，故有 k 个独立关系</p>
 <p>这些关系只由动量的定义得出，没有用到运动方程，称为初级约束（primary constraints）。它们在 2n 维相空间中划出一个 2n-k 维的曲面，称为约束面。</p>
 <p>例 A：只依赖相对速度的拉格朗日量。 回到“哈密顿力学”一章的例子</p>
 <p>p_1=m(\dot x_1-\dot x_2)，p_2=-m(\dot x_1-\dot x_2)，海森矩阵 m\begin{pmatrix}1&amp;-1\\-1&amp;1\end{pmatrix} 的秩为 1，所以有一个初级约束</p>
@@ -106,10 +107,10 @@
 <p>回到自洽性条件 [\phi_m,H_c]+u_{m&#x27;}[\phi_m,\phi_{m&#x27;}]\approx0。如果某个初级约束是第一类的，它与所有约束的括号为零，对应的 u 就不出现在任何一个条件里，永远不会被确定。于是运动方程的解中含有时间的任意函数。</p>
 <p>物理上，同一组初始条件必须给出唯一的未来。唯一的出路是承认：解中因 u 的不同选择而不同的那些相点，描述的是同一个物理状态。 这种把物理状态保持不变的变换称为规范变换。u 取 u 与 u+\delta u 所得的结果，在短时间 \delta t 后相差</p>
 <p>这正是“哈密顿力学”一章中“函数 G 生成相空间变换”的形式。所以：</p>
-<p>第一类约束是规范变换的生成元。</p>
-<p>（严格地说，上面的论证只适用于第一类的初级约束。狄拉克猜想第一类的次级约束同样生成规范变换；这在本章的所有例子以及电磁场、引力场中都成立。）</p>
+<p>在总哈密顿量中，未定的初级第一类约束乘子给出规范任意性。沿整条轨道的规范变换一般由一组相关约束共同生成。</p>
+<p>上面的论证比较同一时刻的相空间方向。若把变换后的变量也代回运动方程，就会发现各约束前的系数不能都任意指定。下面用例 C 检查这一点。</p>
 <p>例 A（续）。 \phi=p_1+p_2 生成 \delta x_1=\varepsilon[x_1,\phi]=\varepsilon，\delta x_2=\varepsilon，\delta p_1=\delta p_2=0：两个质点一起平移。这就是说，在这个系统里“两个质点整体在哪里”不是一个物理问题，只有相对位置 x_1-x_2 有意义。</p>
-<p>有物理意义的量——可观测量——必须在规范变换下不变，即与所有第一类约束的括号为零：[F,\phi]\approx0。例 A 中 x_1-x_2 和 p_1 是可观测量，x_1、x_2 各自都不是。</p>
+<p>有物理意义的量——可观测量——必须在规范变换下不变，即与所有第一类约束的括号弱为零：[F,\phi]\approx0。例 A 中 x_1-x_2 和 p_1 是可观测量，x_1、x_2 各自都不是。</p>
 <p>规范固定。 如果愿意，可以人为地加一个条件来消除这种任意性，例如规定 \psi=x_1+x_2\approx0。由于 [\psi,\phi]=2\neq0，\psi 与 \phi 组成一对第二类约束，乘子 u 随之被确定（u=-p_1/2m）。规范固定就是把第一类约束变成第二类约束。</p>
 <h3 id="例-c一个最简单的规范理论">例 C：一个最简单的“规范理论”</h3>
 <p>第一类约束也可以是次级的。考虑两个质点和一个辅助变量 A：</p>
@@ -117,6 +118,8 @@
 <p>下不变，\varepsilon(t) 是任意函数。现在 n=3。L 不含 \dot A，初级约束为 p_A\approx0；p_i=m(\dot x_i-A)，</p>
 <p>自洽性条件 \dot p_A=-\partial H_c/\partial A=-(p_1+p_2)\approx0 给出次级约束</p>
 <p>而 [\chi,H_c]=-V&#x27;+V&#x27;=0，算法到此结束。[p_A,\chi]=0，两个约束都是第一类的，乘子 u=\dot A 完全任意。\chi 生成质点的整体平移，p_A 生成 A 的改变，合起来正是上面的规范变换。</p>
+<p>具体地说，取任意光滑函数 \varepsilon(t)，令</p>
+<p>于是 \delta x_1=\delta x_2=\varepsilon，\delta A=\dot\varepsilon，恰好使 \delta(\dot x_i-A)=0。由 \dot A=u 还须同时变换 \delta u=\ddot\varepsilon。两个约束在一个时刻给出两个方向，整条轨道上只用一个任意函数及其导数。</p>
 <p>请记住这个例子的结构：一个速度不出现在 L 中的变量 A，在 H_c 中以“A\times约束”的形式出现，它的作用就是充当拉格朗日乘子，强制一个第一类约束成立。 最后一节会看到，电磁场的标势和广义相对论的时移、位移函数扮演的正是 A 的角色。</p>
 <h2 id="第二类约束与狄拉克括号">第二类约束与狄拉克括号</h2>
 <p>第二类约束不对应规范自由度，它们只说明我们用了多余的变量。原则上可以解出这些约束，消去多余变量；例 B 中这相当于改用摆角 \theta。但解约束往往很麻烦，而且会破坏对称性。狄拉克给出了一个不必解约束的办法：修改泊松括号。</p>
@@ -190,11 +193,11 @@
 <p>特别是，广义相对论的哈密顿量和相对论粒子一样，完全由约束组成：时移函数 N 就是粒子的乘子 e 在场论中的对应物，它规定“坐标时间每走一步，固有时间走多少”，可以任意选取。</p>
 <p>这些结论有很实际的后果。在数值相对论中（例如模拟双黑洞并合、计算引力波波形），初始数据不能随意给定，必须先求解四个约束方程；演化过程中 N 和 N^i 由计算者自由选择（称为选择规范或坐标条件）；约束在理论上自动保持，数值误差却会使它们逐渐被破坏，所以“约束破坏量”是检验模拟质量的标准指标。这与例 B 完全类似：数值积分直角坐标下的摆方程时，x^2+y^2-l^2 会因误差慢慢漂离零，必须加以监测或修正。</p>
 <h2 id="小结">小结</h2>
-<p>1. 自由度数 s 是物理相空间维数的一半。用多于 s 个坐标描述系统时，相空间中既有不允许的状态，也有重复的状态。 2. 海森矩阵奇异时，动量之间存在初级约束 \phi_m(q,p)\approx0。运动由总哈密顿量 H_T=H_c+u_m\phi_m 生成，u_m 是待定乘子。弱等号 \approx 表示只在约束面上成立：先算括号，再代入约束。 3. 要求约束在运动中保持（狄拉克–伯格曼算法），或者自动成立，或者确定乘子，或者产生次级约束；反复进行直到找全所有约束。 4. 第一类约束与所有约束的泊松括号弱为零，对应的乘子不被确定，它们生成规范变换：不同的相点代表同一个物理状态。可观测量与第一类约束的括号为零。 5. 第二类约束成对出现，只说明用了多余的变量。用狄拉克括号代替泊松括号后，可以把它们当作恒等式。 6. 计数公式：s=n-k_1-\frac12k_2。一个第一类约束去掉一个自由度，两个第二类约束去掉一个自由度。 7. 作用量若对时间参数的选取不变，正则哈密顿量为零，动力学由一个第一类的哈密顿约束给出，乘子对应时间参数的选择。任何系统都可以这样改写（p_t+H\approx0）；相对论粒子天生如此（g^{\mu\nu}p_\mu p_\nu+m^2\approx0）。克尔时空中的 Mino 时间就是乘子的一种选择。 8. 电磁场每个空间点 4-2=2 个自由度，引力场 10-8=2 个自由度，分别对应电磁波和引力波的两个偏振。</p>
+<p>1. 自由度数 s 是物理相空间维数的一半。用多于 s 个坐标描述系统时，相空间中既有不允许的状态，也有重复的状态。 2. 若速度海森矩阵在邻域内秩恒为 n-k&lt;n，局部有 k 个独立的初级约束 \phi_m(q,p)\approx0。运动由总哈密顿量 H_T=H_c+u_m\phi_m 生成，u_m 是待定乘子。弱等号 \approx 表示只在约束面上成立：先算括号，再代入约束。 3. 要求约束在运动中保持（狄拉克–伯格曼算法），或者自动成立，或者确定乘子，或者产生次级约束；反复进行直到找全所有约束。 4. 第一类约束与所有约束的泊松括号弱为零。总哈密顿量中的任意函数来自未定的初级乘子。次级第一类约束可进入规范生成元，其系数由约束链联系起来。这里的规范不变量与相应生成元的括号弱为零。 5. 第二类约束成对出现，只说明用了多余的变量。用狄拉克括号代替泊松括号后，可以把它们当作恒等式。 6. 计数公式：s=n-k_1-\frac12k_2。一个第一类约束去掉一个自由度，两个第二类约束去掉一个自由度。 7. 作用量若对时间参数的选取不变，正则哈密顿量为零，动力学由一个第一类的哈密顿约束给出，乘子对应时间参数的选择。任何系统都可以这样改写（p_t+H\approx0）；相对论粒子天生如此（g^{\mu\nu}p_\mu p_\nu+m^2\approx0）。克尔时空中的 Mino 时间就是乘子的一种选择。 8. 电磁场每个空间点 4-2=2 个自由度，引力场 10-8=2 个自由度，分别对应电磁波和引力波的两个偏振。</p>
 <h3 id="与本课程其他章节的联系">与本课程其他章节的联系</h3>
 <p>| 本章内容 | 相关章节 | | --- | --- | | 自由度、广义坐标 | 最小作用量原理 | | 勒让德变换、海森矩阵、奇异拉格朗日量（例 A） | 哈密顿力学（勒让德变换） | | 泊松括号、生成元 \delta f=\varepsilon[f,G] | 哈密顿力学（泊松括号） | | dS=p_i\,dq_i-H\,dt、莫佩尔蒂原理与例 D | 哈密顿力学（正则变换） | | 相对论自由粒子的两种描述（例 E） | 哈密顿力学（例：相对论自由粒子） | | 克尔测地线、卡特常数、Mino 时间 | 哈密顿力学（哈密顿–雅可比方程的选读折叠块） | | 四个运动积分与三个基本频率 | KAM 定理（黑洞周围的轨道与引力波） | | 非自治系统的扩展相空间、“一个半自由度” | 动力学系统与混沌 | | 约化相空间上的泊松括号与相体积 | 辛几何与哈密顿力学 | | 度规、固有时、有质量粒子与光子的参数化 | 球对称黑洞中的粒子运动 | | 两体问题中质心运动的分离（对比例 A、C） | 中心力场 |</p>
 <h2 id="思考题">思考题</h2>
-<p>1. 相对运动。 对 L=\frac12m(\dot x_1-\dot x_2)^2-V(x_1-x_2)：(a) 求初级约束、H_c 和 H_T，运行狄拉克–伯格曼算法，说明没有次级约束。(b) 证明 x_1-x_2 和 p_1 是可观测量，并写出它们的运动方程。(c) 与“中心力场”一章两体问题中“质心运动与相对运动分离”相比较：那里质心运动是一个真实的自由度，这里为什么不是？ 2. 球面摆。 把例 B 推广到三维：质点被限制在半径为 l 的球面上，坐标取 (x_1,x_2,x_3)。(a) 写出消去乘子后的两个第二类约束，用计数公式求自由度数。(b) 证明狄拉克括号仍为 [x_i,p_j]_{\rm D}=\delta_{ij}-x_ix_j/l^2。(c) 证明角动量 M_i=\epsilon_{ijk}x_jp_k 满足 [M_i,M_j]_{\rm D}=\epsilon_{ijk}M_k，即狄拉克括号没有改变角动量的代数。 3. 回到摆角。 对平面摆，令 x=l\sin\theta，y=-l\cos\theta，p_\theta=xp_y-yp_x。利用正文给出的狄拉克括号证明 [\theta,p_\theta]_{\rm D}=1，并把 H=\frac{p_x^2+p_y^2}{2m}+mgy 在约束面上用 \theta,p_\theta 表示，验证它就是通常的单摆哈密顿量。 4. 规范固定。 对例 C：(a) 证明 G=\varepsilon(t)\,(p_1+p_2)+\dot\varepsilon(t)\,p_A 通过 \delta f=[f,G] 生成正文中的规范变换。(b) 加上规范条件 A\approx0 和 x_1+x_2\approx0，证明四个约束全部变成第二类，并重新数自由度。 5. 含时系统的可观测量。 对谐振子运用例 D 的改写：H_T=u\,\bigl(p_t+\frac{p^2}{2m}+\frac12m\omega^2q^2\bigr)。证明 F=q\cos\omega t-\dfrac{p}{m\omega}\sin\omega t 与约束的泊松括号为零，因而是可观测量。它的物理意义是什么？（提示：令 t=0。） 6. 史瓦西时空中的哈密顿约束。 对史瓦西度规写出 \mathcal H=\frac12(g^{\mu\nu}p_\mu p_\nu+1)，限制在赤道面 \theta=\pi/2 上。(a) 取 e=1，由 H_T=e\,\mathcal H 的正则方程和约束 \mathcal H\approx0 推出“球对称黑洞中的粒子运动”一章的径向能量方程。(b) 取 e=r^2，写出相应的时间参数与 \tau 的关系，以及 dr/d\lambda、d\varphi/d\lambda 的方程；这个参数有什么方便之处？(c) 用计数公式说明赤道面内的运动有几个自由度、几个基本频率。 7. 有质量的光子。 若给电磁场加上一个质量项（普罗卡场），\mathcal L=\frac12(\boldsymbol E^2-\boldsymbol B^2)+\frac12\mu^2(\Phi^2-\boldsymbol A^2)，规范不变性就被破坏了。此时 \Phi 的动量仍然为零，次级约束变为 \nabla\cdot\boldsymbol E+\mu^2\Phi\approx0。不作详细计算，论证这两个约束现在是第二类的，并由计数公式说明有质量的矢量场有几个偏振。</p>
+<p>1. 相对运动。 对 L=\frac12m(\dot x_1-\dot x_2)^2-V(x_1-x_2)：(a) 求初级约束、H_c 和 H_T，运行狄拉克–伯格曼算法，说明没有次级约束。(b) 证明 x_1-x_2 和 p_1 是可观测量，并写出它们的运动方程。(c) 与“中心力场”一章两体问题中“质心运动与相对运动分离”相比较：那里质心运动是一个真实的自由度，这里为什么不是？ 2. 球面摆。 把例 B 推广到三维：质点被限制在半径为 l 的球面上，坐标取 (x_1,x_2,x_3)。(a) 写出消去乘子后的两个第二类约束，用计数公式求自由度数。(b) 证明狄拉克括号仍为 [x_i,p_j]_{\rm D}=\delta_{ij}-x_ix_j/l^2。(c) 证明角动量 M_i=\epsilon_{ijk}x_jp_k 满足 [M_i,M_j]_{\rm D}=\epsilon_{ijk}M_k，即狄拉克括号没有改变角动量的代数。 3. 回到摆角。 对平面摆，令 x=l\sin\theta，y=-l\cos\theta，p_\theta=xp_y-yp_x。利用正文给出的狄拉克括号证明 [\theta,p_\theta]_{\rm D}=1，并把 H=\frac{p_x^2+p_y^2}{2m}+mgy 在约束面上用 \theta,p_\theta 表示，验证它就是通常的单摆哈密顿量。 4. 规范固定。 对例 C：(a) 证明 G=\varepsilon(t)\,(p_1+p_2)+\dot\varepsilon(t)\,p_A 通过 \delta f=[f,G] 生成正文中的规范变换。若改用两个独立函数作为系数，\dot x_i-A 如何改变？还应怎样变换 u？(b) 加上规范条件 A\approx0 和 x_1+x_2\approx0，证明四个约束全部变成第二类，并重新数自由度。 5. 含时系统的可观测量。 对谐振子运用例 D 的改写：H_T=u\,\bigl(p_t+\frac{p^2}{2m}+\frac12m\omega^2q^2\bigr)。证明 F=q\cos\omega t-\dfrac{p}{m\omega}\sin\omega t 与约束的泊松括号为零，因而是可观测量。它的物理意义是什么？（提示：令 t=0。） 6. 史瓦西时空中的哈密顿约束。 对史瓦西度规写出 \mathcal H=\frac12(g^{\mu\nu}p_\mu p_\nu+1)，限制在赤道面 \theta=\pi/2 上。(a) 取 e=1，由 H_T=e\,\mathcal H 的正则方程和约束 \mathcal H\approx0 推出“球对称黑洞中的粒子运动”一章的径向能量方程。(b) 取 e=r^2，写出相应的时间参数与 \tau 的关系，以及 dr/d\lambda、d\varphi/d\lambda 的方程；这个参数有什么方便之处？(c) 用计数公式说明赤道面内的运动有几个自由度、几个基本频率。 7. 有质量的光子。 若给电磁场加上一个质量项（普罗卡场），\mathcal L=\frac12(\boldsymbol E^2-\boldsymbol B^2)+\frac12\mu^2(\Phi^2-\boldsymbol A^2)，规范不变性就被破坏了。此时 \Phi 的动量仍然为零，次级约束变为 \nabla\cdot\boldsymbol E+\mu^2\Phi\approx0。不作详细计算，论证这两个约束现在是第二类的，并由计数公式说明有质量的矢量场有几个偏振。</p>
 <h2 id="参考文献与延伸阅读">参考文献与延伸阅读</h2>
 <p>原始文献</p>
 <p>1. P. A. M. Dirac, “Generalized Hamiltonian dynamics,” Canadian Journal of Mathematics 2, 129–148 (1950)。约束哈密顿理论的奠基论文，引入第一类、第二类约束和狄拉克括号。 2. J. L. Anderson, P. G. Bergmann, “Constraints in covariant field theories,” Physical Review 83, 1018–1025 (1951)。初级约束、次级约束的术语出自这里。 3. P. A. M. Dirac, Lectures on Quantum Mechanics (Belfer Graduate School of Science, Yeshiva University, 1964；Dover 重印，2001)。四次讲演，前两讲是对经典约束理论最清晰的叙述，篇幅很短，强烈推荐。 4. R. Arnowitt, S. Deser, C. W. Misner, “The dynamics of general relativity,” in Gravitation: An Introduction to Current Research, ed. L. Witten (Wiley, 1962)；重印于 General Relativity and Gravitation 40, 1997–2027 (2008)，arXiv:gr-qc/0405109。广义相对论的哈密顿形式（ADM 分解）。 5. Y. Mino, “Perturbative approach to an orbital evolution around a supermassive Kerr black hole,” Physical Review D 67, 084027 (2003)。Mino 时间。</p>
