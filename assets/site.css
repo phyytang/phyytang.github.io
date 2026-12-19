@@ -129,3 +129,22 @@ html.js #note[data-prerendered]{visibility:hidden;animation:reveal-prerendered 0
 .visit-counter .visit-value{font-variant-numeric:tabular-nums}.visit-stale .visit-value{opacity:.6}
 
 .visit-status{font-size:.85em;margin-inline-start:.4em;color:var(--muted)}
+
+/* Let lecture text grow with the viewport while reserving room for the outline. */
+@media screen and (min-width: 761px) {
+  body[data-note] .wrap {
+    --outline-width: clamp(150px, 16vw, 220px);
+    --column-gap: clamp(24px, 4vw, 60px);
+    max-width: 1560px;
+  }
+  body[data-note] .reading-layout {
+    grid-template-columns: minmax(0, 1fr) var(--outline-width);
+    gap: var(--column-gap);
+  }
+  body[data-note] .outline {
+    overflow-wrap: anywhere;
+  }
+  body[data-note] .pager {
+    max-width: calc(100% - var(--outline-width) - var(--column-gap));
+  }
+}
