@@ -173,6 +173,9 @@ def synchronize(source):
         chapter_open = entry.get("available", True) is not False
         if chapter_open:
             published_notes.append(filename)
+            pdf = Path("downloads/Mechanics") / Path(filename).with_suffix(".pdf")
+            if (ROOT / pdf).is_file():
+                entry["pdf"] = pdf.as_posix()
         topics = []
         for topic_title, topic_file in TOPICS.get(number, []):
             old_topic = old_topics.get("materials/Mechanics/" + topic_file, {})

@@ -191,6 +191,13 @@ async function showLibrary() {
           read.href = noteURL(chapter.path, chapter.entry.anchor || "", notes);
           read.setAttribute("aria-label", `在线阅读${chapter.title}`);
           actions.append(read);
+          if (chapter.entry.pdf) {
+            const download = element("a", "material-action", "下载 PDF");
+            download.href = new URL(chapter.entry.pdf, siteRoot).href;
+            download.download = chapter.title + ".pdf";
+            download.setAttribute("aria-label", "下载《" + chapter.title + "》PDF");
+            actions.append(download);
+          }
         } else {
           actions.append(element("span", "material-action", "尚未讲授"));
         }
