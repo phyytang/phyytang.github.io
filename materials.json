@@ -171,7 +171,7 @@
     {
       "id": "computational-physics",
       "title": "计算物理",
-      "description": "从弦的振动与热传导出发，学习数值求解、多体模拟与贝叶斯参数估计。",
+      "description": "从弦的振动与热传导出发，学习数值求解、多体模拟、贝叶斯参数估计与数值相对论。",
       "materials": [
         {
           "updated": "2026-12-23",
@@ -214,6 +214,12 @@
           "number": 7,
           "title": "贝叶斯参数估计",
           "file": "materials/Computation/贝叶斯/贝叶斯参数估计.md"
+        },
+        {
+          "updated": "2026-12-24",
+          "number": 8,
+          "title": "数值相对论",
+          "file": "materials/Computation/数值相对论.md"
         }
       ]
     },
