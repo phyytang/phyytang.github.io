@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在一段两端接地、内部带电的绝缘细杆上，只告诉你若干点的电势，能否由此估计两点之间的电场？最省事的画法是用直线连接相邻的点。这样一来，每一小段上的电场都是常数。可是一旦杆内有连续分布的电荷，泊松方程又要求电势具有曲率。用一段段没有曲率的直…">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://phyytang.github.io/teaching/notes/Computation/%E6%9C%89%E9%99%90%E5%85%83%E6%96%B9%E6%B3%95.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="有限元方法 · 计算物理">
+  <meta property="og:description" content="在一段两端接地、内部带电的绝缘细杆上，只告诉你若干点的电势，能否由此估计两点之间的电场？最省事的画法是用直线连接相邻的点。这样一来，每一小段上的电场都是常数。可是一旦杆内有连续分布的电荷，泊松方程又要求电势具有曲率。用一段段没有曲率的直…">
+  <meta property="og:url" content="https://phyytang.github.io/teaching/notes/Computation/%E6%9C%89%E9%99%90%E5%85%83%E6%96%B9%E6%B3%95.html">
+  <meta property="og:site_name" content="phyytang · 课程与讲义">
+  <title>有限元方法 · 计算物理 · phyytang</title>
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="../../../vendor/katex/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=2b6cc640f749">
+  <script defer src="../../../vendor/marked/lib/marked.umd.js"></script>
+  <script defer src="../../../vendor/dompurify/dist/purify.min.js"></script>
+  <script defer src="../../../vendor/katex/dist/katex.min.js"></script>
+  <script defer src="../../../assets/site.js?v=de40e58148fc"></script>
+  <script defer src="../../../assets/visits.js?v=7fd897b610da"></script>
+</head>
+<body data-root="../../../" data-note="materials/Computation/有限元方法.md">
+  <a class="skip-link" href="#main">跳转到正文</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../../../teaching/"><span class="brand-mark" aria-hidden="true">p.</span> phyytang <span class="brand-divider">/</span> 教学</a>
+    <nav aria-label="主导航"><a href="../../../">个人主页</a><a href="../../../teaching/">课程目录</a></nav>
+  </header>
+  <main id="main" class="wrap">
+    
+    <section id="reader" aria-label="讲义阅读">
+      <div class="reader-toolbar"><a id="reader-back" href="../../../teaching/courses/computational-physics/">← 计算物理目录</a><button id="toc-toggle" class="toc-toggle" type="button" hidden aria-expanded="false" aria-controls="outline">本页目录</button></div>
+      <p id="note-meta" class="note-meta" hidden></p>
+      <p id="reader-status" role="status" hidden></p>
+      <div class="reading-layout"><article id="note" class="markdown-body" aria-label="讲义正文" data-prerendered><h1 id="有限元方法">有限元方法</h1>
+<p>在一段两端接地、内部带电的绝缘细杆上，只告诉你若干点的电势，能否由此估计两点之间的电场？最省事的画法是用直线连接相邻的点。这样一来，每一小段上的电场都是常数。可是一旦杆内有连续分布的电荷，泊松方程又要求电势具有曲率。用一段段没有曲率的直线，怎么可能解出这个问题？</p>
+<p>这个看似矛盾的地方正好引出有限元方法。我们会在一维中把每一步算清楚，再把直线段换成三角形。读完图 3 和图 4 后，请再分别判断节点上的电势、两点之间的电势以及由斜率求得的电场各有多准确。</p>
+<p>有限元方法（finite element method，FEM）。它的思想可以追溯到 Courant 1943 年用三角形上的分片线性函数求解变分问题的工作[1]；20 世纪 50 年代，航空结构工程师独立地发展出同样的方法[2]，“有限元”这个名称由 Clough 在 1960 年提出[3]。冯康在 20 世纪 60 年代独立地建立了它的数学基础，称之为“基于变分原理的差分格式”[4]。这段历史可参看综述[5, 6]。</p>
+<p>主要参考：Pang 的教材第 9 章[7]；陆金甫、关治的教材第 7–8 章[8]。方括号中的数字是文末“参考文献”中的编号，点击可跳转；文末还按主题给出了延伸阅读建议。</p>
+<h2 id="导读">导读</h2>
+<h3 id="学习目标">学习目标</h3>
+<p>学完本章，你应当能够：</p>
+<p>说明加权余量法、Galerkin 方法和 Ritz 变分方法的思想，以及它们之间的关系； 把二阶微分方程写成弱形式，理解为什么要做分部积分； 计算一维线性单元和二维线性三角形单元的刚度矩阵、质量矩阵与载荷向量； 完成“剖分 → 单元矩阵 → 组装 → 施加边界条件 → 求解”的全过程，并用代码实现； 区分本质边界条件和自然边界条件； 用半离散方法处理扩散方程、波动方程等与时间有关的问题。</p>
+<h3 id="先修知识">先修知识</h3>
+<p>《偏微分方程》一章的变分法部分（泛函、Euler–Lagrange 方程、从方程构造泛函）； 《有限差分法》一章的基本格式（便于比较）； 线性代数：对称正定矩阵、稀疏矩阵、广义本征值问题； 会运行简单的 Python 程序（NumPy、SciPy）。</p>
+<h3 id="如何使用本讲义">如何使用本讲义</h3>
+<p>建议先在纸上画三个相邻节点，亲手算出中间那顶帽子与左右两顶帽子的导数内积。读到二维组装时，再给两个相邻三角形的公共顶点编一次号。</p>
+<p>推导和练习答案可以展开阅读。配套程序与图表的对应关系列在文末，建议先写下自己的预测，再与计算结果比较。</p>
+<h3 id="有限元方法的基本流程">有限元方法的基本流程</h3>
+<p>有限元方法是基于变分原理（或加权积分）的一种离散化方法：把求解区域剖分成许多小单元，在每个单元上用简单的函数（通常是低次多项式）近似未知函数，再由变分原理得到关于节点值的代数方程组。它特别适合高维和边界不规则的问题。工程角度的系统介绍见 [9]，数学理论见 [10, 11]，偏重编程实现的入门教材见 [12]。</p>
+<h2 id="一维-poisson-方程">一维 Poisson 方程</h2>
+<p>先把杆长作为长度单位，沿杆取坐标 0\le x\le1。两端接地给出了电势的两个端点，内部电荷决定曲线怎样弯曲。为了解这个问题，先想象可以自由选择一些简单的形状，把它们按不同高度叠起来。形状由我们事先选定，高度则有待方程决定。</p>
+<h3 id="问题与传统的展开方法">问题与传统的展开方法</h3>
+<p>设介质的介电常数为 \epsilon_0，沿杆的静电势满足一维 Poisson 方程</p>
+<p>\phi(x) 为静电势，\rho(x) 为电荷密度。取边界条件 \phi(0)=0=\phi(1)。</p>
+<p>按照之前通常的办法，可以把解写成</p>
+<p>u_i(x) 是一组正交完备的基函数：</p>
+<p>比如 u_i(x)=\sqrt2\sin(i\pi x)。</p>
+<p>于是问题转化为求系数 a_i（利用微分方程和正交条件）。但这种整体定义的基函数依赖于区域的形状：换成高维、边界不规则的区域，往往根本写不出这样的基函数。</p>
+<p>怎样判断一组展开系数选得好不好？把近似解代回原方程，通常会剩下一个随位置变化的差，称为余量。如果只要求它在整段上的积分为零，左半段的正误差可能刚好被右半段的负误差抵消。一个办法是让不同的权函数分别强调不同区域。每多提出一个独立的加权条件，就有机会再确定一个未知系数。</p>
+<h3 id="加权余量法">加权余量法</h3>
+<p>有限元方法对不规则边界问题也能找到好的近似解。仍然把近似解写成</p>
+<p>但此时 u_i(x) 是一组线性独立的局域函数，只在节点 x_i 附近的小区域内非零。</p>
+<p>把近似解代入方程，一般不能精确满足，剩下的部分称为余量（residual）：</p>
+<p>我们的目标是让 r_n(x) 尽可能小，以此决定 a_i。u_i(x) 的选择和“如何让 r_n 变小”共同决定了解的准确度（n 增大，准确度提高）。</p>
+<p>一种方法是要求余量的加权积分为零：</p>
+<p>w_i(x) 为权函数（也称检验函数）。n 个未知数 a_i 正好由 n 个条件确定。权函数的不同选法给出不同的方法[9]（Galerkin 方法的由来见 [6]）：</p>
+<p>| 权函数 w_i | 方法 | 含义 | |---|---|---| | \delta(x-x_i) | 配点法 | 在 n 个点上让方程精确成立 | | \partial r_n/\partial a_i | 最小二乘法 | 使 \int r_n^2\,\mathrm dx 最小 | | u_i(x)（与基函数相同） | Galerkin 方法 | 余量与所有基函数正交 |</p>
+<p>注：配点法和（强余量的）最小二乘法要求 r_n 是普通函数，因而基函数必须足够光滑（例如一阶导数连续的三次 Hermite 元）。下文的线性帽子函数二阶导数含 \delta 函数，r_n(x_i) 和 \int r_n^2\,\mathrm dx 都没有通常的意义，不能直接套用这两种方法；只有分部积分后的 Galerkin 方法（弱形式）才适用于它。</p>
+<p>对 Poisson 方程，式 (2) 为</p>
+<p>等价于线性方程组 A\vec a=\vec b：</p>
+<p>优点：u_i(x) 和 w_i(x) 都是局域函数，只有相邻节点的函数有重叠，所以矩阵 A 中绝大多数元素为零（稀疏矩阵，一维时是三对角矩阵），求解很快。</p>
+<h3 id="弱形式为什么要分部积分">弱形式：为什么要分部积分</h3>
+<p>这里遇到了开头的困难。线性帽子函数在每段上斜率固定，在节点处斜率却会跳变。若逐段求普通二阶导数，段内处处为零，恰好漏掉了斜率跳变所携带的信息。在分布意义下，这些跳变对应集中在节点上的 \delta 项。</p>
+<p>好在我们已经把方程乘上了检验函数，并准备对空间积分。做一次分部积分，就能把一个导数转移给检验函数。接下来请特别留意积分端点的那一项，边界上给定的电场或通量就是从这里进入方程的。</p>
+<p>边界项因 w_i(0)=w_i(1)=0 而消失。式 (3) 只要求基函数的一阶（弱）导数平方可积，折线完全满足。</p>
+<p>“方程乘以检验函数、积分、分部积分”之后的形式称为弱形式。准确的说法是：记</p>
+<p>（Sobolev 空间和弱导数的严格定义见 [13, §1.1.3; 10, 第 1–2 章]。）寻找 \phi\in H_0^1(0,1)，使</p>
+<p>原来的微分方程 (1) 称为强形式。强形式要求解二阶可导，弱形式只要求一阶弱导数平方可积，对解的光滑性要求更“弱”，这正是它的名字的由来。（“弱导数”就是按分部积分公式定义的导数：折线在拐点处没有通常的导数，但它的弱导数是分段常数，完全可以积分。）Galerkin 方法就是在有限维子空间 V_h=\mathrm{span}\{u_1,\dots,u_n\}\subset H_0^1(0,1) 中求弱形式的解。</p>
+<p>思考：如果电荷密度 \rho(x) 有跳跃（两种介质的界面），强形式在界面处没有意义，弱形式还有意义吗？</p>
+<p>想象把所有节点的高度都设为零，只把第 i 个节点抬高一个单位。相邻两段一升一降，恰好组成一顶帽子。现在把每顶帽子乘以对应的高度再相加。在某个节点上，只有属于它自己的帽子取值为 1，其余帽子都为零。于是展开系数有了直接的物理意义，它就是近似电势在该节点的值。</p>
+<h3 id="例线性帽子函数的-galerkin-解">例：线性帽子函数的 Galerkin 解</h3>
+<p>把 [0,1] 分成 n+1 等份，x_0=0，x_{n+1}=1，h=\dfrac{1}{n+1}=x_i-x_{i-1}。取基函数</p>
+<p>u_i(x) 都满足边界条件。它在节点 x_i 处取 1，在其他节点处取 0，于是 \phi_n(x_i)=a_i：系数就是节点上的函数值。</p>
+<p>选一个简单的电荷分布 \rho(x)=\epsilon_0\pi^2\sin\pi x（精确解为 \phi=\sin\pi x），取 w_i=u_i，由式 (3) 算出：</p>
+<p>最简单的算法是把 \rho/\epsilon_0=\pi^2\sin\pi x=-(\sin\pi x)&#x27;&#x27; 代入并分部积分一次（u_i 在两端为零）：</p>
+<p>u_i&#x27; 在两个单元上分别是常数，所以只需要 \sin\pi x 在单元两端的差。非等距网格上记 h_i=x_i-x_{i-1}，则 u_i&#x27;=1/h_i（左单元）、-1/h_{i+1}（右单元），</p>
+<p>h_i=h_{i+1}=h 时即为正文的公式。注意非等距网格上帽子函数两侧的斜率不同，不能把等距公式中的 h 换成平均步长。例如节点取 0,\,0.3,\,1，上式给出 b_1=3.85246188（与直接数值积分一致）；若用平均步长 h=0.5 代入等距公式，则得到错误的结果。</p>
+<p>由式 (5)，u_i&#x27;(x)=+\dfrac1h（在 [x_{i-1},x_i] 上），-\dfrac1h（在 [x_i,x_{i+1}] 上），其余为零。</p>
+<p>i=j：\displaystyle\int(u_i&#x27;)^2\,\mathrm dx=\frac{1}{h^2}\cdot h+\frac{1}{h^2}\cdot h=\frac2h； j=i+1：两函数只在 [x_i,x_{i+1}] 上重叠，u_i&#x27;=-\frac1h，u_{i+1}&#x27;=+\frac1h，积分为 -\dfrac{1}{h^2}\cdot h=-\dfrac1h； |i-j|\ge2：没有重叠，为零。</p>
+<p>所以 A=\dfrac1h\,\mathrm{tridiag}(-1,2,-1)。它和有限差分的二阶中心差商矩阵只差一个因子 h。不同之处在右端：有限元的 b_i 是 \rho 用帽子函数加权的平均，而不是 \rho 在节点上的值。</p>
+<p>数值解和解析值 \phi(x)=\sin\pi x 符合得很好：</p>
+<p>误差分析。 用不同网格计算并比较三种误差：节点处的误差、整个区间上的 L^2 误差 \left(\int(\phi_n-\phi)^2\,\mathrm dx\right)^{1/2}，以及导数的误差（H^1 半范数）\left(\int(\phi_n&#x27;-\phi&#x27;)^2\,\mathrm dx\right)^{1/2}。</p>
+<p>导数误差 \propto h、L^2 误差 \propto h^2，这是线性元的典型收敛阶：分段线性函数逼近光滑函数，本身的误差就是这个量级。 本例的节点值在精确算术下是精确的。 这是一维 Poisson 方程线性元的特殊性质（节点超收敛）：这个问题的格林函数在每个单元内是线性的，恰好属于有限元函数空间，所以只要载荷向量积分精确，节点值就没有误差（证明见下一小节；更一般的超收敛理论见 [14]）。二维问题或其他方程一般没有这个性质。</p>
+<p>数值实验 从节点移到单元中点</p>
+<p>线性元在单元中点的温度为两端节点温度的算术平均。节点精确时，在中点 x_m 处展开可得</p>
+<p>将区间分成 10、20、40 个单元，最大节点误差均约为 10^{-15}，最大中点误差依次为 0.01216、0.003073、0.0007704。后者每次约缩小四倍，与上式一致。若关心热流，单元上的常数斜率还须与真解的导数比较。</p>
+<p>配套程序 · poisson_galerkin_1d.py</p>
+<p>可以用一个小计算解释图中两种误差的差别。设某段上的精确解恰好是 x^2，端点为 0 和 h。连接两个精确端点的直线为 hx。在中点，直线比原曲线高出 h^2/4。再比较斜率，直线的斜率恒为 h，曲线的斜率从 0 变到 2h，两者的最大差别达到 h。网格减半，前一个误差缩小到四分之一，后一个只缩小到一半。这是为什么看电势图几乎重合时，还值得单独画出电场。</p>
+<h3 id="为什么收敛galerkin-正交性与最佳逼近">为什么收敛：Galerkin 正交性与最佳逼近</h3>
+<p>上面的误差阶不是巧合，它可以直接从弱形式推出来。记</p>
+<p>精确解满足 a(\phi,w)=\ell(w) 对所有 w\in H_0^1 成立；有限元解 \phi_h\in V_h 满足 a(\phi_h,w_h)=\ell(w_h) 对所有 w_h\in V_h 成立。因为 V_h\subset H_0^1，可以在第一式中取 w=w_h，两式相减得到</p>
+<p>这称为 Galerkin 正交性[10, 第 0 章; 13, §2.4]：在内积 a(\cdot,\cdot) 下，误差与整个离散空间正交，\phi_h 就是 \phi 在 V_h 上的正交投影。定义能量范数 \|v\|_E=\sqrt{a(v,v)}=\left(\int_0^1v&#x27;^2\,\mathrm dx\right)^{1/2}，对任意 v_h\in V_h，</p>
+<p>即</p>
+<p>有限元解是离散空间中能量范数意义下的最佳逼近。 于是误差估计变成了一个纯粹的逼近问题：只要找到 V_h 中某个函数逼近得好就行。取 v_h 为 \phi 的分段线性插值 I_h\phi（节点值与 \phi 相同的折线），在每个单元上 |(\phi-I_h\phi)&#x27;|\le h\max|\phi&#x27;&#x27;|，所以</p>
+<p>这就是图 4 中导数误差 \propto h 的来历。L^2 误差 \propto h^2 还需要再用一次对偶论证（Aubin–Nitsche 技巧[16, 17]），这里不展开。</p>
+<p>令 G_i(x) 为 x_i 处的格林函数：-G_i&#x27;&#x27;=\delta(x-x_i)，G_i(0)=G_i(1)=0。它在 x_i 两侧都是线性的，只在 x_i 处有拐点，所以 G_i\in V_h。对误差 e=\phi-\phi_h（两端为零），分部积分得</p>
+<p>再由 Galerkin 正交性 a(e,G_i)=0，即 e(x_i)=0。二维问题的格林函数有对数奇异性，不属于 V_h，所以没有这个性质。</p>
+<p>上面的论证用到了 a(\cdot,\cdot) 对称、正定。对于一般的强制（coercive）双线性形式，结论变成“误差不超过最佳逼近误差的常数倍”（Céa 引理[18]）；对 Helmholtz 方程 k^2 较大时那样的不定问题，还需要网格足够细才有类似的估计[19]。二维、三维线性元在解足够光滑、网格形状正则时，同样有 H^1 误差 O(h)、L^2 误差 O(h^2)。</p>
+<h3 id="非齐次边界条件">非齐次边界条件</h3>
+<p>边界条件改为 \phi(0)=\phi_0，\phi(1)=\phi_1 时，有两种等价的做法。它们的未知量不同，右端的处理也不同，不要混用。</p>
+<p>做法一：提升（lifting）。 先用一个满足边界条件的已知函数 g(x)“吸收”边界值，剩下的修正项满足齐次边界条件：</p>
+<p>代入弱形式，未知量是修正项的系数 a_i，方程为 \sum_jA_{ij}a_j=b_i-\int_0^1g&#x27;u_i&#x27;\,\mathrm dx。一般来说右端要减去 g 的贡献；但对本例的常系数方程，g&#x27;=\phi_1-\phi_0 是常数，而 \int_0^1u_i&#x27;\,\mathrm dx=u_i(1)-u_i(0)=0，所以这个修正恰好为零，右端不变（a_i 是修正项的节点值，完整解的节点值是 g(x_i)+a_i）。</p>
+<p>做法二：边界节点消元。 这是有限元程序中更常用的做法（程序实现可参看 [12]）：把边界节点 x_0、x_{n+1} 也看作节点，未知量就是完整解在内部节点上的值 \vec\phi_I，边界节点值 \vec g_B=(\phi_0,\phi_1) 已知。把包含边界节点的整体方程按“内部 I / 边界 B”分块，删去边界节点对应的行，再把已知的边界列移到右端：</p>
+<p>对本例，K_{IB}\vec g_B 只在第一个和最后一个内部节点处非零，分别为 -\phi_0/h 和 -\phi_1/h。漏掉这一项（或在提升法里再加一次）是初学者最常见的错误。后文圆盘算例也只对内部自由度求解（那里 \vec g_B=0）；带非零边界值的完整手算见“例：非零 Dirichlet 与 Robin 边界的手算”。</p>
+<p>本节要点 加权余量法：余量与权函数正交；权函数取基函数即为 Galerkin 方法。 分部积分得到弱形式 (4)，降低了对基函数光滑性的要求，折线基函数就够用。 线性帽子函数：系数 = 节点值；刚度矩阵 \frac1h\mathrm{tridiag}(-1,2,-1)，稀疏。 线性元：导数误差 O(h)，函数误差 O(h^2)；根源是 Galerkin 正交性——有限元解是能量范数下的最佳逼近。 非零 Dirichlet 边界：提升法求修正项，或消元法求完整解（右端减 K_{IB}\vec g_B），二者不要混用。</p>
+<h3 id="练习">练习</h3>
+<p>1. 用单个基函数 u_1=x(1-x) 近似求解 \phi&#x27;&#x27;=-\pi^2\sin\pi x，\phi(0)=\phi(1)=0。分别用配点法（配点 x=\frac12）和 Galerkin 方法求 a_1，并比较 \phi(\frac12) 与精确值 1。 2. 对非等距网格（单元长度 h_i=x_i-x_{i-1}），写出帽子函数的刚度矩阵元素 A_{ii} 与 A_{i,i+1}。 3. 若 \rho(x) 在 x=\frac12 处有跳跃（两种介质），有限差分格式需要特别处理界面，有限元方法需要吗？</p>
+<p>1. 余量 r=-2a_1+\pi^2\sin\pi x。配点法：r(\frac12)=0，a_1=\frac{\pi^2}{2}\approx4.93，\phi(\frac12)=a_1/4\approx1.23。Galerkin：\int_0^1rx(1-x)\,\mathrm dx=-\frac{a_1}{3}+\pi^2\cdot\frac{4}{\pi^3}=0，a_1=\frac{12}{\pi}\approx3.82，\phi(\frac12)\approx0.955。只用一个基函数，Galerkin 的误差（4.5%）就远小于配点法（23%）。 2. A_{ii}=\dfrac{1}{h_i}+\dfrac{1}{h_{i+1}}，A_{i,i+1}=-\dfrac{1}{h_{i+1}}。刚度矩阵的组装不需要任何特殊处理，这是有限元的一个优点；但载荷向量同样要按两侧不同的单元长度计算（见前面“载荷向量”的推导）。 3. 要分两种情况。 只有源项 \rho 跳跃：弱形式 (4) 中只出现 \rho 的积分，不需要专门的界面格式。只要载荷积分算对即可——界面落在节点上最方便；否则含界面的那个单元要分段积分，不能用跨越跳跃的低阶求积公式。 介电系数 \epsilon(x) 跳跃：弱形式 \int\epsilon\phi&#x27;w&#x27;\,\mathrm dx 在弱意义下包含了界面条件“\phi 连续、\epsilon\phi&#x27; 连续”，同样不需要特殊格式。但此时解的导数在界面处有间断，要得到最优精度，网格必须与界面匹配（界面落在单元边界上），并且系数要在每个单元上正确积分[20]。离散解的通量 \epsilon\phi_h&#x27; 在界面上一般也只近似连续。</p>
+<h2 id="ritz-变分方法">Ritz 变分方法</h2>
+<p>刚才我们要求余量对每一个检验函数的加权积分为零。现在设想同一根杆的电势分布对应一个能量泛函。如果只改变一个节点的电势，平衡时能量的一阶变化应当为零。把所有节点依次试一遍，就得到一组关于节点值的方程。这就是 Ritz 方法的出发点 [21, 6]。</p>
+<p>在下面具有对称双线性形式的例子中，选取相同的试探空间并一致地处理边界项，两种推导会给出同一组方程。可以对照两条路线中刚度矩阵的每个元素，看看它们是怎样出现的。参见 [7, §9.3] 和 [8, 第 7 章]。</p>
+<h3 id="helmholtz-方程">Helmholtz 方程</h3>
+<p>回顾一维 Helmholtz 方程</p>
+<p>由《偏微分方程》一章的方法，它对应的泛函为</p>
+<p>回顾有限差分方法的思路：把泛函积分离散成格点上的求和，把格点上的 \phi_i 当成独立变量求极值（《偏微分方程》一章中的 Ritz 变分原理）。</p>
+<p>Ritz 方法换一种离散方式：把解写成局部函数的组合</p>
+<p>u_i(x) 定义在格点 i 附近，然后把系数 a_i 当成独立变量，令泛函取驻值：</p>
+<p>把 \phi_n=\sum_ja_ju_j 代入式 (7)：</p>
+<p>泛函变成了关于 \vec a 的二次函数。对 a_i 求偏导并利用 A 的对称性，\dfrac{\partial E}{\partial a_i}=(A\vec a)_i-b_i=0，即 A\vec a=\vec b。</p>
+<p>驻值的性质由哪些模态决定？ 对称矩阵 K 和正定质量矩阵 M 给出 Kv_j=\lambda_jMv_j。取 v_i^TMv_j=\delta_{ij}，令 \vec a=\sum_j c_jv_j，则</p>
+<p>沿每个模态的曲率为 \lambda_j-k^2。从低频向高频扫描，离散系统会依次失去正曲率。</p>
+<p>| 参数范围 | 离散矩阵和驻值 | |---|---| | k^2\lambda_{\max} | 负定，存在唯一极大点 |</p>
+<p>最后一行利用了有限维离散系统存在最高模态。半正定且载荷相容时也可取到极小值，只是极小点不唯一。Ritz 法给出驻值方程；直接使用能量最小化和标准共轭梯度法之前，要检查正定性 [19, 22]。</p>
+<p>Ritz 与 Galerkin 等价。 当基函数满足 u_i=0（或 u_i&#x27;=0）的边界条件时，Ritz 方法与 Galerkin 方法得到同样的方程，因为分部积分的边界项为零：</p>
+<p>系数矩阵通常分成两部分：</p>
+<p>名称来自结构力学：K 对应弹性势能（“刚度”），M 对应动能（“质量”）[23]。对线性帽子函数（等距网格）：</p>
+<p>本章把 \int u_i u_j\,\mathrm dx 记入质量矩阵 M。频率参数单独提出，因此改变 k 时可以复用 K 和 M。</p>
+<p>在单元 [x_i,x_{i+1}] 上令 s=(x-x_i)/h\in[0,1]，两个非零基函数为 u_i=1-s，u_{i+1}=s。</p>
+<p>每个内部节点属于两个单元，所以对角元为 \frac h3+\frac h3=\frac{2h}{3}=\frac h6\cdot4，非对角元为 \frac h6。</p>
+<h3 id="例本征值问题有限元与有限差分的比较">例：本征值问题（有限元与有限差分的比较）</h3>
+<p>S=0 时，Helmholtz 方程变成本征值问题 -\phi&#x27;&#x27;=\lambda\phi（\lambda=k^2），即两端固定的弦（参见《偏微分方程》一章）。精确本征值为 \lambda_n=(n\pi)^2。有限元把它化为广义本征值问题</p>
+<p>而有限差分得到的是 \frac{1}{h^2}\mathrm{tridiag}(-1,2,-1)\vec u=\lambda\vec u。用 20 个单元计算：</p>
+<p>| n | 精确值 | 有限元 | 有限差分 | 有限元相对误差 | 有限差分相对误差 | |---|---|---|---|---|---| | 1 | 9.8696 | 9.8899 | 9.8493 | +2.06\times10^{-3} | -2.05\times10^{-3} | | 2 | 39.4784 | 39.8042 | 39.1548 | +8.25\times10^{-3} | -8.20\times10^{-3} | | 3 | 88.8264 | 90.4821 | 87.1948 | +1.86\times10^{-2} | -1.84\times10^{-2} | | 4 | 157.9137 | 163.1742 | 152.7864 | +3.33\times10^{-2} | -3.25\times10^{-2} | | 5 | 246.7401 | 259.6661 | 234.3146 | +5.24\times10^{-2} | -5.04\times10^{-2} |</p>
+<p>两个规律：</p>
+<p>有限元给出本征值的上界。 由 Rayleigh–Ritz 变分原理，\lambda_1=\min\dfrac{\int\phi&#x27;^2}{\int\phi^2}；有限元在一个较小的函数空间里求最小值，结果只能偏大。高阶本征值也有类似结论（极小极大原理）[24, 第 6 章; 25]。 把质量矩阵“集中”（lumping）到对角线上[23; 26, 第 15 章]：把每一行的元素加起来放到对角线上，内部节点得到 h，即 M\to h\,I。在这个等距网格、常系数的本征值问题中，有限元恰好退化为有限差分。一致质量矩阵和集中质量矩阵的误差符号相反，所以取两者的平均能大大提高精度（练习 5）。</p>
+<p>注：行求和要对包含边界节点的完整质量矩阵进行（边界节点得到 h/2），然后再删去 Dirichlet 边界节点。如果先删去边界节点再求行和，第一个和最后一个内部节点只得到 \frac h6(4+1)=\frac{5h}{6}，边界附近的结果就不对了。</p>
+<p>数值实验 本征频率和本征值的误差相同吗？</p>
+<p>对 20 个均匀单元，第一本征值的一致质量有限元相对误差为 +0.002058，中心差分相对误差为 -0.002054。由 \lambda=\omega^2，小误差下 \delta\omega/\omega\simeq\delta\lambda/(2\lambda)。把误差换成频率的相对误差后，再与偏微分方程中的变密度弦比较。</p>
+<p>配套程序 · eigen_string_fem_fd.py</p>
+<h3 id="sturmliouville-方程与自然边界条件">Sturm–Liouville 方程与自然边界条件</h3>
+<p>考虑更一般的二阶方程</p>
+<p>它对应的泛函为</p>
+<p>验证：L=\frac12(p\phi&#x27;^2+q\phi^2)+s\phi，Euler–Lagrange 方程 \dfrac{\partial L}{\partial\phi}-\dfrac{\mathrm d}{\mathrm dx}\dfrac{\partial L}{\partial\phi&#x27;}=q\phi+s-(p\phi&#x27;)&#x27;=0，正是式 (12)。</p>
+<p>若 p 有正下界、q\ge0 且两端固定，则导数项控制了函数的变化，边界条件又排除了任意常数平移，泛函有唯一极小点。放开端点后需重新检查常数模。</p>
+<p>边界条件不同时，泛函怎样变化？</p>
+<p>若边界条件为 \phi(0)=0=\phi(1)，泛函即为式 (13)，并且要求试探函数满足这个边界条件。 若边界条件改为（\alpha、\beta 为给定常数）</p>
+<p>则泛函中要加上边界项：</p>
+<p>此时试探函数不需要满足任何边界条件，边界条件 (14) 会作为驻值条件自动得到（下面的推导；参见 [25, 第 IV 章; 8, 第 7 章]）。</p>
+<p>左端外法向导数为 -\phi&#x27;(0)，右端为 \phi&#x27;(1)。在 \alpha\le0、\beta\ge0、q\ge0 时，二次项均非负。若至少一个端点有严格为正的边界能量系数，或 \int_0^1q\,\mathrm dx&gt;0，常数模也受到约束，极小点唯一。</p>
+<p>纯 Neumann 的反例。 当 q\equiv0、\alpha=\beta=0 时，取 \phi=C 即得 E[C]=C\int_0^1s\,\mathrm dx。若此积分非零，选择合适的常数符号即可使泛函趋于负无穷。若积分为零，\phi+C 与 \phi 的能量完全相同。相容条件满足后，可再要求 \int_0^1\phi\,\mathrm dx=0 消去常数模 [10, 第 2 章]。</p>
+<p>对式 (15) 取一阶变分，端点的 \delta\phi(0)、\delta\phi(1) 不再要求为零：</p>
+<p>对第一项分部积分：\displaystyle\int_0^1p\phi&#x27;\delta\phi&#x27;\,\mathrm dx=\Big[p\phi&#x27;\delta\phi\Big]_0^1-\int_0^1(p\phi&#x27;)&#x27;\delta\phi\,\mathrm dx。于是</p>
+<p>\delta E=0 对任意 \delta\phi 成立：</p>
+<p>区间内部的任意性给出方程 (12)； \delta\phi(0)、\delta\phi(1) 的任意性给出边界条件 (14)。</p>
+<p>这说明边界条件有两类：</p>
+<p>| | 本质边界条件 | 自然边界条件 | |---|---|---| | 例子 | \phi= 给定值（Dirichlet） | \phi&#x27;+\alpha\phi= 给定值（Neumann、Robin） | | 处理方式 | 必须强加在试探函数上（如边界节点值直接给定） | 不需要强加，由变分在弱意义下给出；只需在泛函中加边界项 | | 在有限元程序中 | 删去或固定边界节点对应的方程（右端减去 K_{IB}\vec g_B） | 只修改边界节点处的矩阵元素和右端项 |</p>
+<p>“自然满足”是弱意义下的。 自然边界条件是通过泛函（或弱形式）施加的，离散解并不逐点满足它，只是在 h\to0 时趋于满足。例如练习 6 取 h=0.1，有限元的节点值都是精确的，但最后一个单元的斜率为 \frac{0.5-0.495}{0.1}=0.05，并不等于给定的 \phi&#x27;(1)=0。同样，普通连续有限元算出的通量 p\phi_h&#x27; 在单元界面上一般也是间断的。</p>
+<h3 id="例非零-dirichlet-与-robin-边界的手算">例：非零 Dirichlet 与 Robin 边界的手算</h3>
+<p>把两种边界条件放进一个可以完全手算的例子：</p>
+<p>对照式 (12)、(14)：p=1，q=0，s=-1，右端 \beta=1（\beta\ge0，泛函正定）。精确解为 \phi=1+\dfrac x4-\dfrac{x^2}{2}。</p>
+<p>弱形式。 乘以 w（w(0)=0，因为左端是本质边界条件）并分部积分，右端边界项用 Robin 条件 \phi&#x27;(1)=-\phi(1) 代换：</p>
+<p>离散。 取两个单元，h=\frac12，节点 x_0=0、x_1=\frac12、x_2=1。包含所有节点的刚度矩阵与载荷向量为</p>
+<p>Robin 边界（自然边界条件）：边界项 \phi(1)w(1) 只在 u_2\,u_2 处非零，于是 K_{22}\to2+1=3。节点 x_2 保留为未知量。</p>
+<p>Dirichlet 边界（本质边界条件）：\phi_0=1 已知，删去第 0 行，把第 0 列移到右端，即 \vec b_I-K_{IB}\vec g_B=\begin{pmatrix}1/2\\1/4\end{pmatrix}-\begin{pmatrix}-2\\0\end{pmatrix}\cdot1=\begin{pmatrix}5/2\\1/4\end{pmatrix}：</p>
+<p>与精确解 \phi(\frac12)=1、\phi(1)=\frac34 完全一致（一维的节点超收敛对 Robin 边界同样成立）。但最后一个单元的斜率为 \frac{3/4-1}{1/2}=-\frac12，于是 \phi_h&#x27;(1)+\phi_h(1)=\frac14\ne0（精确值 \phi&#x27;(1)=-\frac34）：Robin 条件只在弱意义下满足，网格加密后才逐渐逼近。</p>
+<p>本节要点 Ritz 方法：近似解代入泛函，对系数求驻值（A 正定时有唯一极小点）；对自伴问题与 Galerkin 方法等价。 刚度矩阵 K 与质量矩阵 M；线性元 K=\frac1h\mathrm{tridiag}(-1,2,-1)，M=\frac h6\mathrm{tridiag}(1,4,1)。 本征值问题化为 K\vec a=\lambda M\vec a，有限元本征值是上界。 Dirichlet 条件是本质边界条件，需强加；Neumann、Robin 条件是自然边界条件，在弱意义下由变分给出，离散解只近似满足。无反应项的纯 Neumann 泊松问题需要相容条件，解差一个常数。</p>
+<h3 id="练习-1">练习</h3>
+<p>4. 由式 (8)，写出 k^2 为参数时 A 的三对角形式。分别讨论 S=0 和 S\ne0 时，k^2 等于或接近某个离散本征值会出现什么情况。 5. 取质量矩阵为一致质量与集中质量的平均 M=\frac{h}{12}\mathrm{tridiag}(1,10,1)，重新计算 \lambda_1。单元数由 10 增加到 20 和 40 时，误差如何变化？ 6. 对方程 -\phi&#x27;&#x27;=1，\phi(0)=0，\phi&#x27;(1)=0（右端绝热），写出泛函，并说明在有限元程序中右端点应如何处理。</p>
+<p>4. A=\dfrac1h\mathrm{tridiag}(-1,2,-1)-\dfrac{k^2h}{6}\mathrm{tridiag}(1,4,1)。把 \vec a 按广义本征向量展开（K\vec v_m=\lambda_mM\vec v_m，\vec v_m^{\,T}M\vec v_l=\delta_{ml}），得到 \vec a=\sum_m\dfrac{\vec v_m^{\,T}\vec b}{\lambda_m-k^2}\vec v_m。 S=0（\vec b=0）：k^2 不是离散本征值时 A 可逆，只有零解，“接近”本征值也不会产生任何东西；k^2 恰好等于某个 \lambda_m 时 A 奇异，存在非零齐次解 \vec v_m——这就是本征值问题本身。 S\ne0：k^2\to\lambda_m 时，系数 \dfrac{\vec v_m^{\,T}\vec b}{\lambda_m-k^2} 发散，对应受迫振动的共振。但前提是源在这个模态上的投影 \vec v_m^{\,T}\vec b\ne0；例如对称的源不会激发反对称的模态。 数值上的“共振”发生在离散本征值 \lambda_m（略大于精确值）处，而不是精确的 (m\pi)^2 处。 5. 相对误差约为 -4.1\times10^{-5}、-2.5\times10^{-6}、-1.6\times10^{-7}：网格加密一倍，误差减为约 1/16，即四阶精度（一致质量与集中质量的二阶误差恰好抵消）。可以修改 eigen_string_fem_fd.py 验证。 6. E=\displaystyle\int_0^1\left(\frac12\phi&#x27;^2-\phi\right)\mathrm dx（p=1，q=0，s=-1，\beta=0）。\phi&#x27;(1)=0 是自然边界条件，泛函中没有边界项：右端节点 x_{n+1}=1 的值也作为未知量保留，它的基函数只有半个“帽子”，对应的刚度矩阵对角元为 \frac1h（而不是 \frac2h）。左端 \phi(0)=0 是本质边界条件，节点值直接取 0。精确解为 \phi=x-\frac{x^2}{2}。</p>
+<h2 id="多维问题偏微分方程">多维问题（偏微分方程）</h2>
+<p>从一维到多维，思路不变：一维的“帽子”函数换成二维的“金字塔”函数，区间单元换成三角形单元。真正新增的是两件事：如何计算三角形单元上的积分，以及如何把各个单元的贡献“组装”成整体矩阵。本节对应 [7, §9.4] 和 [8, 第 8 章]。</p>
+<h3 id="二维-helmholtz-方程">二维 Helmholtz 方程</h3>
+<p>基函数 u_i(x)\to u_i(x,y)。选择近似“金字塔”函数：u_i 在格点 (x_i,y_i) 处为 1，在其它格点处为 0，只在 (x_i,y_i) 附近非零。</p>
+<p>例：</p>
+<p>Ritz 变分原理：\dfrac{\partial E[\phi_n]}{\partial a_i}=0 \Rightarrow A\vec a=\vec b，</p>
+<p>如果边界条件为（\nabla_n 表示外法向导数）</p>
+<p>则与一维的式 (15) 类似，泛函中要加上边界上的线积分（B 为区域边界）：</p>
+<p>系数自检。 对边界能量 \alpha\phi^2/2 取变分得到 \alpha\phi\,\delta\phi。漏掉二分之一，就会把 Robin 边界系数加倍。</p>
+<p>与一维情形一样：\alpha\ge0 时边界项非负，k=0 的问题正定；\alpha&lt;0 可能破坏正定性。k\ne0 时解一般只是驻点。若整个边界上 \alpha=0（纯 Neumann）且 k=0，解只确定到一个加法常数，并且要求相容条件 \iint S\,\mathrm dx\,\mathrm dy=\int_B\beta\,\mathrm dl（对方程积分并用 Gauss 定理即得）。</p>
+<p>画一个三角形，在三个顶点上分别立起高度为 a_1,a_2,a_3 的细杆。通过三个杆顶可以唯一确定一个平面，这就是单元内的线性插值。相邻两个三角形在公共边的两个端点取值相同，沿这条边又都是线性的，所以整条边上都能接起来。两个平面的倾斜方向却可以不同。这里再次见到了函数连续而导数可以跳变的情形。</p>
+<h3 id="线性三角形单元">线性三角形单元</h3>
+<p>一个有效的做法是把区域分成很多小单元，泛函积分写成各单元上积分的和。最常用的单元是三角形。</p>
+<p>在三角形 \sigma 内，解近似为线性函数：</p>
+<p>三个系数由三个顶点上的值 a_i,a_j,a_k 唯一确定（Cramer 法则）：</p>
+<p>A_\sigma=|\Delta|/2 为三角形面积；顶点按逆时针排列时 \Delta&gt;0，顺时针排列时 \Delta&lt;0。</p>
+<p>把 \phi_{n\sigma} 按顶点值重新整理，\phi_{n\sigma}=a_iN_i+a_jN_j+a_kN_k，其中</p>
+<p>N_j、N_k 按 i\to j\to k\to i 轮换得到。N_i 称为单元的形函数：它在顶点 i 处为 1，在另两个顶点处为 0，在三角形内线性变化（也称面积坐标或重心坐标）[9]。把共用节点 i 的所有三角形上的 N_i 拼起来，就是二维的“金字塔”基函数 u_i。</p>
+<p>注：分母必须是带符号的 \Delta，不能直接写成正的面积 2A_\sigma——除非事先规定所有单元的顶点都按逆时针编号（这时两者相同）。例如顶点依次为 (0,0)、(0,1)、(1,0)（顺时针），\Delta=-1，若用 2A_\sigma=1 作分母，会得到 N_i(P_i)=-1。网格生成程序（如 Delaunay）输出的顶点顺序不一定是逆时针，所以程序中要么统一用 \Delta，要么先把每个单元调整为逆时针。</p>
+<p>检验节点基函数。 取两个一维帽子函数的算术平均，在同一行的相邻节点会得到 1/2。它不满足节点插值条件。三角形上的线性基函数应当在所属顶点取 1，在另两个顶点取 0。</p>
+<p>单元矩阵。 N_i 是线性函数，梯度在单元内是常数：\nabla N_i=\dfrac{1}{\Delta}(b_i,c_i)。刚度矩阵中梯度成对相乘，\Delta^2=4A_\sigma^2，顶点顺序的符号自动抵消。于是单元刚度矩阵、单元质量矩阵和（S 为常数时的）单元载荷向量都可以精确算出：</p>
+<p>在三角形上，形函数的积分有一个方便的公式[9]：</p>
+<p>于是 \int N_i^2=\dfrac{2!\,2!}{4!}A_\sigma=\dfrac{A_\sigma}{6}，\int N_iN_j=\dfrac{2!}{4!}A_\sigma=\dfrac{A_\sigma}{12}，\int N_i=\dfrac{2!}{3!}A_\sigma=\dfrac{A_\sigma}{3}。</p>
+<h3 id="组装">组装</h3>
+<p>以图 8 中的公共节点为例。它在一个三角形里可能排第二，在另一个三角形里却排第一，但物理上只有一个电势值。计算每个单元时可用方便的局部编号，写入整体方程时必须按节点所在的位置找回全局编号。几个单元若对同一对全局节点都有贡献，就把它们相加。这样做的依据是整个区域上的积分等于各个单元上积分之和。</p>
+<p>实际计算时，每个单元的 3\times3 矩阵按“局部编号 → 全局编号”的对应关系加到整体矩阵的相应位置上，这一步称为组装。</p>
+<p>由于每个节点只与相邻的少数节点相连，整体矩阵是稀疏的：每行只有几个非零元，规模较大时宜用稀疏矩阵存储。求解方法按规模和矩阵性质选择：中小规模（尤其二维）用稀疏直接法（如 SciPy 的稀疏直接求解器）通常就很快；规模很大时用迭代法[27]。Poisson 问题的刚度矩阵对称正定，可用共轭梯度法[28]（配合预条件或多重网格[29]）；Helmholtz 问题在离散谱两端之间可出现不定矩阵[22]，流体问题是鞍点系统[30]，都不能直接用共轭梯度，需要 MINRES[31]、GMRES[32] 等方法和专门的预条件。</p>
+<h3 id="一般步骤">一般步骤</h3>
+<p>1. 对区域作剖分（三角形、四边形）。剖分时： 避免退化、过于狭长的单元，保持形状正则（各单元的“直径/内切圆直径”有统一上界）[11]。真正有害的是接近 180^\circ 的大角；钝角本身并不破坏收敛[33]。若要求离散极值原理（例如保证解不出现非物理的振荡），才需要更强的条件，如不出现钝角[34]； 三角形的顶点不能落在其它三角形的边的内部（不能有“悬挂节点”）。这是本章这种不加约束的协调线性元的要求；自适应加密中常用的带约束有限元可以处理悬挂节点（例如 deal.II 中的悬挂节点约束[35]）。</p>
+<p>2. 选取单元上的基函数（形函数），如线性函数。 3. 计算单元矩阵并组装：由泛函变分或弱形式得到方程组。 4. 施加边界条件并求解。</p>
+<h3 id="例圆盘上的-poisson-方程">例：圆盘上的 Poisson 方程</h3>
+<p>用一个有限差分不方便处理的区域来演示全过程：单位圆盘上</p>
+<p>精确解 u=\dfrac{1-r^2}{4}。在同心圆上布点（第 k 圈放 6k 个点），用 Delaunay 方法连成三角形（SciPy 的三角剖分程序 调用的是 Qhull 库[36]；复杂区域的实际网格一般用 Gmsh[37] 等专门程序生成），再按式 (18)、(19) 组装求解。</p>
+<p>表中“阶”是相对上一行（网格加密一倍）的实测收敛阶 \log_2(e_{2h}/e_h)。L^2 误差和 H^1 半范数误差是在多边形区域上用 6 点 Gauss 求积[38]算出的。</p>
+<p>| 圈数 | 节点数 | 三角形数 | 节点最大误差 | 阶 | L^2 误差 | 阶 | H^1 误差 | 阶 | |---|---|---|---|---|---|---|---|---| | 2 | 19 | 24 | 1.62\times10^{-3} | — | 3.24\times10^{-2} | — | 1.42\times10^{-1} | — | | 4 | 61 | 96 | 7.31\times10^{-4} | 1.15 | 8.63\times10^{-3} | 1.91 | 7.56\times10^{-2} | 0.91 | | 8 | 217 | 384 | 2.53\times10^{-4} | 1.53 | 2.20\times10^{-3} | 1.97 | 3.86\times10^{-2} | 0.97 | | 16 | 817 | 1536 | 8.02\times10^{-5} | 1.66 | 5.53\times10^{-4} | 1.99 | 1.94\times10^{-2} | 0.99 | | 32 | 3169 | 6144 | 2.43\times10^{-5} | 1.73 | 1.38\times10^{-4} | 2.00 | 9.74\times10^{-3} | 1.00 | | 64 | 12481 | 24576 | 7.12\times10^{-6} | 1.77 | 3.46\times10^{-5} | 2.00 | 4.87\times10^{-3} | 1.00 | | 128 | 49537 | 98304 | 2.04\times10^{-6} | 1.80 | 8.65\times10^{-6} | 2.00 | 2.44\times10^{-3} | 1.00 |</p>
+<p>几点观察：</p>
+<p>L^2 误差和 H^1 误差分别是干净的二阶和一阶，与“Galerkin 正交性与最佳逼近”一节的理论一致[10, 11]。 节点最大误差（出现在圆心）的实测阶从 1.15 缓慢增大到 1.80，趋近 2 但始终不到 2。这与二维线性元最大模误差估计中的对数因子 h^2|\ln h| 相容[39; 10, 第 8 章]，而且线性元的这个对数因子一般不能去掉[40]。所以只能说“收敛阶逐渐接近 2”，单凭这张表不能断定是纯粹的 O(h^2)。 圆形边界被近似成了多边形，这本身带来 O(h^2) 的几何误差（边界上长为 \ell 的弦与圆弧的最大距离约为 \ell^2/8）。表中的 L^2、H^1 误差只在多边形上计算，没有包括多边形与圆之间的细长区域。</p>
+<p>数值实验 一个公共顶点如何接收相邻三角形的贡献？</p>
+<p>对常源项 1，面积为 A_e 的三角形向每个顶点分配 A_e/3。先不消去边界节点，把全部载荷相加，结果应恰好等于剖分多边形的面积。每个单元刚度矩阵的行和为零，因为三个基函数之和为常数。用这两个检查分别定位载荷和梯度的组装错误。</p>
+<p>将各单元的行号、列号与数值汇集成稀疏矩阵，转换为压缩格式时合并相同位置的贡献 [15]。施加零边值后解内部方程。取 16 圈时，最大节点误差约为 8.0\times10^{-5}。</p>
+<p>配套程序 · poisson_2d_disk.py</p>
+<p>本节要点 线性三角形单元：形函数 N_i=(\alpha_i+b_ix+c_iy)/\Delta（\Delta 带符号），单元刚度矩阵 (b_ib_j+c_ic_j)/(4A_\sigma)。 整体矩阵 = 各单元矩阵按全局编号相加（组装）；矩阵稀疏、对称。 剖分要避免退化、过于狭长的单元，不能有“悬挂”节点；三角形网格能灵活地贴合不规则边界。 收敛性：H^1 误差 O(h)、L^2 误差 O(h^2)；最大模误差可能带对数因子。</p>
+<h3 id="练习-2">练习</h3>
+<p>7. 对直角三角形 (0,0)、(h,0)、(0,h)，由式 (18) 计算单元刚度矩阵 K^\sigma。 8. 把正方形网格的每个小正方形沿同一方向的对角线切成两个直角三角形，组装 Laplace 算子的整体刚度矩阵。证明内部节点对应的那一行是 4,-1,-1,-1,-1（中心与上下左右四个邻点），即有限差分的五点格式。 9. 运行 poisson_2d_disk.py，把圈数加到 64、128，分别估计节点最大误差、L^2 误差和 H^1 误差的收敛阶。</p>
+<p>7. 顶点 1、2、3 依次为 (0,0)、(h,0)、(0,h)：b=(-h,\,h,\,0)，c=(-h,\,0,\,h)，A_\sigma=\frac{h^2}{2}。 K^\sigma=\dfrac{1}{2h^2}\left(bb^T+cc^T\right)=\begin{pmatrix}1&amp;-\frac12&amp;-\frac12\\-\frac12&amp;\frac12&amp;0\\-\frac12&amp;0&amp;\frac12\end{pmatrix}，与 h 无关（二维 Laplace 算子的刚度矩阵对缩放不变）。 8. 每个内部节点被 6 个三角形共用，其中两个三角形中它是直角顶点（贡献对角元 1+1），四个三角形中它是锐角顶点（贡献 4\times\frac12），对角元合计 4。与上下左右邻点的连线都是直角边，各得 -\frac12-\frac12=-1；与对角线方向邻点的元素为 0（练习 7 中两个锐角顶点之间的元素为 0）。这正是五点格式乘以 h^2。 9. 结果见正文的表：L^2 误差阶为 2.00，H^1 误差阶为 1.00；节点最大误差的阶为 1.77（32→64）、1.80（64→128），继续加密到 256 圈为 1.83，缓慢趋近 2。这种“慢慢靠近 2”的行为与 h^2|\ln h| 一致：可以检验 e/(h^2\ln(1/h)) 在加密过程中只缓慢变化。poisson_2d_disk.py 已改用稀疏矩阵，128 圈（约 5 万节点）的组装和求解只需一两秒；整个脚本（包括逐单元的误差积分）约十几秒。</p>
+<h2 id="与时间有关的问题">与时间有关的问题</h2>
+<p>现在让温度随时间变化。想象每一帧温度图都用同一组帽子函数拼出来，下一帧改变的只是各个帽子的高度 a_i(t)。空间上的形状已经选定，时间上的变化还没有离散，这就叫半离散。把这样的展开代回方程，时间导数只作用在系数上，便得到一组常微分方程。它们可以用《有限差分法》中学到的时间推进方法求解。系统理论见 [26]，入门可读 [24, 第 7 章]。</p>
+<h3 id="扩散方程的有限元方法">扩散方程的有限元方法</h3>
+<p>展开：</p>
+<p>时间变化全部体现在系数 a_i(t) 上。Galerkin 方法（方程乘以 u_j 积分并分部积分）给出</p>
+<p>要把式 (20) 作为常微分方程组求解，还要补上两件事：</p>
+<p>初始系数。 由初值 \phi(x,y,0)=\phi_0(x,y) 定出 \vec a(0)，常用两种方法：插值 a_i(0)=\phi_0(x_i,y_i)（最简单，下面的例子就是这样做的）；或 L^2 投影 M\vec a(0)=\vec c，c_i=\int\phi_0u_i\,\mathrm dx\,\mathrm dy（要解一次方程组，对不光滑的初值更合适）。两者的差别是 O(h^2) 量级，不影响线性元的收敛阶[26]。 非零、随时间变化的边界值。 若边界上 \phi=g(t)，按“内部 I / 边界 B”分块（与一维的边界节点消元相同），边界节点值 \vec g_B(t) 已知，内部节点满足</p>
+<p>采用集中质量矩阵时 M_{IB}=0，最后一项消失。</p>
+<p>时间方向用 Crank–Nicolson 格式[41]（见《有限差分法》中的加权隐式格式，\theta=\frac12；有限元情形见 [24, §7.1]）：</p>
+<p>数值例子：u_t=u_{xx}，u(x,0)=\sin\pi x，两端为零（与《有限差分法》中的数值例子相同）。取 20 个单元、\tau=0.01，初始系数取插值 a_i(0)=\sin\pi x_i，计算到 t=0.4：</p>
+<p>| 质量矩阵 | u(0.4,0.4) | 最大误差 | |---|---|---| | 一致质量矩阵 \frac h6\mathrm{tridiag}(1,4,1) | 0.0181447 | 2.2\times10^{-4} | | 集中质量矩阵 hI | 0.0184424 | 9.5\times10^{-5} | | 精确解 | 0.0183519 | — |</p>
+<p>两种做法都与精确解吻合；这里集中质量的误差反而更小，是因为它的空间误差与时间误差符号相反、部分抵消。集中质量矩阵是对角的，若时间方向用显式格式，就不需要解方程组。</p>
+<p>数值实验 为什么两种算法能在每一个节点给出相同结果？</p>
+<p>令 J 为区间数，内点数为 J-1，T=\mathrm{tridiag}(-1,2,-1)。均匀网格上的中心差分满足 \dot{\mathbf u}=-T\mathbf u/h^2。线性有限元则有 M\dot{\mathbf u}=-K\mathbf u。取 D=1，先对完整质量矩阵求行和，再消去两个固定端点，有</p>
+<p>只要初始节点值、边界处理和时间推进都相同，每一步的两个方程组就是等价的。固定 \tau=0.01，用 Crank–Nicolson 推进至 t=0.4，在 x=0.4 比较结果。</p>
+<p>| 区间数 | 中心差分 | 集中质量 | 一致质量 | 差分与集中质量全内点最大差 | |---:|---:|---:|---:|---:| | 10 | 0.0188963 | 0.0188963 | 0.0177053 | 1.0\times10^{-17} | | 20 | 0.0184424 | 0.0184424 | 0.0181447 | 1.8\times10^{-16} | | 40 | 0.0183303 | 0.0183303 | 0.0182559 | 2.0\times10^{-16} |</p>
+<p>这里解析值为 0.0183519。末列只检验两个离散实现是否一致。固定时间步长时，空间误差即使趋于零，时间误差仍然存在。再令 \tau 随 h^2 减小，观察误差比。同网格比较与作图</p>
+<p>配套程序 · heat_fem_1d.py</p>
+<h3 id="波动方程的有限元方法">波动方程的有限元方法</h3>
+<p>（c 为波速。这里用 c^2 而不是扩散方程的 D：D 的量纲是 长度^2/时间，c^2 是 长度^2/时间^2。）</p>
+<p>初始条件需要 \vec a(0) 和 \dot{\vec a}(0) 两组，分别由初始位移和初始速度通过插值或 L^2 投影得到。</p>
+<p>这就是结构力学中多自由度振动系统的方程：M 是质量矩阵，K 是刚度矩阵，“质量矩阵”和“刚度矩阵”的名称正是由此而来。\vec f=0 时，令 \vec a=\vec v\,e^{-i\omega t} 就回到本征值问题 K\vec v=\omega^2M\vec v。时间推进常用：</p>
+<p>中心差分：配合集中质量矩阵即为显式格式，不需要解方程组，但受类似 CFL[42] 的步长限制 \tau\le2/\omega_{\max}（\omega_{\max} 为离散系统的最高频率）[23]。 Newmark 方法[43]：一族含参数 \gamma、\beta 的格式，稳定性取决于参数而不是方法的名称[23]。常用的平均加速度格式 \gamma=\frac12、\beta=\frac14 是隐式的，对线性问题无条件稳定、二阶精度、没有数值耗散；\gamma=\frac12、\beta=0 则就是显式的中心差分，是条件稳定的。</p>
+<h2 id="非线性方程navierstokes-方程">非线性方程（Navier–Stokes 方程）</h2>
+<p>对于二维稳态 Navier–Stokes 方程（非线性）：</p>
+<p>\rho：密度；\vec v(x,y)：速度；\eta：粘滞系数；P(x,y)：压强；\vec g(x,y)：外场。不可压缩条件（连续性方程）\nabla\cdot\vec v=0。</p>
+<p>三个未知量：v_x(x,y)、v_y(x,y)、P(x,y)。定义域和边界记为 D_e、B_e。本节对应 [7, §9.5]；不可压缩流的有限元方法与求解器系统介绍见 [44]，理论见 [45]。</p>
+<p>弱形式。 将方程两边同时乘以矢量检验函数 \vec u(x,y) 并积分：</p>
+<p>对压强项和粘滞项分部积分：</p>
+<p>其中 \nabla\vec v:\nabla\vec u=\sum_{\alpha\beta}\partial_\alpha v_\beta\,\partial_\alpha u_\beta。</p>
+<p>边界项的物理意义要小心。 上式的边界项 -P\vec n+\eta\,\partial_n\vec v 只含速度的法向导数，它不是一般意义下的物理牵引力。牛顿流体的应力张量和边界牵引力为</p>
+<p>两者相差转置梯度 (\nabla\vec v)^T 的贡献[46]。一个直接的反例是刚体转动 \vec v=(-y,x)：\nabla\vec v 反对称，对称部分为零，真实的黏性应力为零；而 \eta\,\partial_n\vec v=\eta(-n_y,n_x)\ne0。</p>
+<p>若要施加物理的牵引力边界条件，应当从散度形式 -\nabla\cdot\sigma 出发分部积分，得到对称梯度形式的弱形式（记 \varepsilon(\vec v)=\frac12\left[\nabla\vec v+(\nabla\vec v)^T\right]；推导与 FEniCSx 实现见 [47]）：</p>
+<p>由于 \nabla\cdot(\nabla\vec v)^T=\nabla(\nabla\cdot\vec v)=0，两种弱形式对应同一个微分方程；在整个边界都给定速度（全 Dirichlet）时，边界项消失，两者给出相同的解。它们的区别只在于自然边界条件的含义：</p>
+<p>| 弱形式 | 边界项为零（“自由”边界）意味着 | |---|---| | 梯度形式 \eta\nabla\vec v:\nabla\vec u | -P\vec n+\eta\,\partial_n\vec v=0（“do-nothing”条件） | | 对称梯度形式 2\eta\,\varepsilon(\vec v):\varepsilon(\vec u) | \sigma\vec n=0（物理的零牵引力） |</p>
+<p>两者在实践中都有用：梯度形式的“do-nothing”出口条件能让直管出口处保持 Poiseuille 剖面，常用于管道流的人工出口[48]；对称梯度形式则用于真正的自由表面或给定外力的边界[46]。</p>
+<p>压强的常数。 方程中只出现 \nabla P，若整个边界都给定速度，压强只确定到一个任意常数，离散方程组是奇异的。需要额外固定它，例如令某一个压强节点为 0，或要求 \int_{D_e}P\,\mathrm dx\,\mathrm dy=0[44]。</p>
+<p>连续性方程乘以检验函数 f(x,y) 积分：</p>
+<p>令</p>
+<p>速度和压强用不同的基函数 u_i 和 w_i，个数也不同：速度节点数记为 n_v，压强节点数记为 n_p，总未知量为 2n_v+n_p。检验函数分别取 \vec u=(u_j,0)、(0,u_j)（j=1,\dots,n_v）和 f=w_j（j=1,\dots,n_p）。线性化后的方程组具有鞍点结构</p>
+<p>其中 A 来自黏性项和线性化的对流项，B 来自 \int w_j\nabla\cdot\vec v。整体矩阵是不定的，不能用共轭梯度法求解[30, 44]。</p>
+<p>思考：为什么速度和压强不能随便用同样的基函数？若压强的函数空间相对速度“太大”，离散方程会有非物理的压强振荡（棋盘模式），甚至奇异。速度和压强空间必须满足一个相容性条件（LBB 条件，又称 inf-sup 条件[49, 50]），常用的选择是速度用二次元、压强用线性元（Taylor–Hood 单元[51]）。详细讨论见 [44; 10, 第 12 章]。</p>
+<p>迭代求解（Picard 迭代）：非线性项用上一步的速度线性化，</p>
+<p>1. 猜测初值 a_i^{(0)}、b_i^{(0)}、c_i^{(0)}，把 \vec v\cdot\nabla\vec v 近似为 \vec v^{(0)}\cdot\nabla\vec v； 2. 迭代：由 \vec v^{(k)}\cdot\nabla\vec v^{(k+1)} 解出 a_i^{(k+1)}、b_i^{(k+1)}、c_i^{(k+1)}，每一步只需解一个线性方程组； 3. 直到前后两次结果之差小于给定的容差。</p>
+<p>收敛较慢时可以改用 Newton 迭代，或者在迭代中加入欠松弛（参见《偏微分方程》一章的松弛法）。Picard 与 Newton 线性化的比较见 [44]。</p>
+<p>本节要点 半离散：空间有限元 + 时间差分。扩散方程 M\dot{\vec a}+K\vec a=\vec f，波动方程 M\ddot{\vec a}+K\vec a=\vec f。 集中质量矩阵是对角阵，使显式时间推进不必解方程组。 时间问题还要给出初始系数（插值或 L^2 投影）；随时间变化的 Dirichlet 边界值进入右端。 非线性问题：先写弱形式，再用 Picard 或 Newton 迭代线性化；流体问题中速度与压强的函数空间要匹配（LBB 条件），全速度边界时压强要固定一个常数。 黏性项的梯度形式与对称梯度形式解相同，但自然边界条件不同；只有后者的边界项是物理牵引力 \sigma\vec n。</p>
+<p>这时可以回过头解释一个容易令人困惑的现象。均匀一维网格上，两种方法有时会给出外形完全相同的三对角矩阵。要辨别它们的来历，可以追问右端的源项怎样进入方程。差分法常直接采用节点处的源值，有限元法则把源与检验函数相乘后积分。对快速变化的源，这个差别就可能看得出来。</p>
+<h2 id="有限元与有限差分的比较">有限元与有限差分的比较</h2>
+<p>| | 有限差分法 | 有限元法 | |---|---|---| | 出发点 | 微分方程（强形式），导数换成差商 | 变分原理或弱形式 | | 网格 | 通常为结构化（矩形）网格 | 非结构网格（三角形、四面体等），可局部加密 | | 复杂区域、曲边界 | 困难（边界附近需特殊处理） | 自然 | | 自然边界条件 | 需要构造虚拟点等 | 包含在弱形式中，无需特殊处理（离散解在弱意义下满足） | | 材料界面、系数跳跃 | 需要特别处理 | 弱形式自然处理（最优精度要求网格与界面匹配） | | 精度提升 | 加宽模板 | 用高次单元 | | 编程与计算量 | 简单，内存需求小 | 需要剖分、组装、稀疏存储，内存需求较大 | | 理论基础 | Taylor 展开、稳定性分析 | 变分原理、函数空间（误差估计较系统） |</p>
+<p>在最简单的情形下（均匀网格、常系数）两者的空间算子是一致的[24]：一维线性元的刚度矩阵与二阶中心差商相同，正方形网格上的线性三角形元给出五点格式（练习 8），采用集中质量矩阵后的时间问题与有限差分的格式形式相同。但即使空间算子相同，右端也一般不同：有限元的载荷 f_i/h 是 f 用帽子函数加权的平均，有限差分用的是节点值 f(x_i)，二者只差 O(h^2)。</p>
+<h2 id="特点与软件">特点与软件</h2>
+<p>特点：基于变分原理；离散化区域（可以是不规则的复杂区域）；对计算机内存等要求比较高（大型计算）。</p>
+<p>软件：</p>
+<p>商业软件：ANSYS、ADINA、ABAQUS、COSMOS、COMSOL（多物理场）、MSC Nastran 等； 开源软件：FEniCS[52]、deal.II[35]、FreeFEM[53]、scikit-fem（Python）[54] 等； 网格生成：Gmsh[37] 等。</p>
+<h3 id="练习-3">练习</h3>
+<p>10. 对式 (20)，若时间方向用向前差分（显式欧拉）并采用集中质量矩阵，写出递推公式，并说明它与《有限差分法》中哪个格式相同。稳定条件是什么？ 11. 二维问题中，网格尺寸 h 减半，节点数大约增加多少倍？一维、三维呢？这对存储和求解有什么影响？</p>
+<p>10. hI\,\dfrac{\vec a^{\,n+1}-\vec a^{\,n}}{\tau}+K\vec a^{\,n}=\vec f^{\,n}，即 a_j^{n+1}=a_j^n+\dfrac{D\tau}{h^2}\left(a_{j+1}^n-2a_j^n+a_{j-1}^n\right)+\tau f_j^n/h。左边部分与有限差分的向前差分格式相同，稳定条件 D\tau/h^2\le\frac12；源项 f_j^n/h=\frac1h\int fu_j\,\mathrm dx 是 f 的加权平均，一般不等于有限差分用的节点值 f(x_j)（f 为线性函数时才相等）。若用一致质量矩阵，稳定条件更严格（D\tau/h^2\le\frac16），而且每步要解方程组。 11. 一维 2 倍，二维 4 倍，三维 8 倍。稀疏矩阵的非零元个数与节点数成正比，但稀疏直接法的填充（fill-in）和计算量增长更快，三维尤其明显。所以求解方法要按规模和矩阵性质选择：中小规模问题用稀疏直接法往往最省事；大规模三维问题一般用迭代法。对称正定矩阵（如 Poisson 问题）可以用共轭梯度法加预条件或多重网格；不定矩阵（较大 k^2 的 Helmholtz 问题）和鞍点系统（流体问题）要用 MINRES、GMRES 等方法和专门的预条件。系统介绍见 [27, 29, 44]。</p>
+<h2 id="自测与拓展">自测与拓展</h2>
+<p>1. 手算两个相邻单元在共享节点上的刚度贡献，核对局部到整体的编号。再给左端非零温度，说明右端向量怎样变化。 2. 将单元数加倍，分别记录节点、中点和导数误差。解释哪一个量能检验热流的精度。 3. 用同样的网格和时间积分计算图 11，随后只改变质量矩阵。若两次计算结果不同，从哪一步开始两个离散方程已经不同？</p>
+<h2 id="附录-配套程序">附录 配套程序</h2>
+<p>下表链接到独立的 Python 文件。保留解压后的目录结构，运行时可另选空目录保存数据，避免同名结果互相覆盖。</p>
+<p>本章的计算程序位于本章程序目录，依赖 NumPy 和 SciPy，直接运行即可。</p>
+<p>| 文件 | 内容 | 对应正文 | |---|---|---| | poisson_galerkin_1d.py | 一维 Galerkin 有限元；节点、L^2、H^1 误差 | 图 3、图 4 | | eigen_string_fem_fd.py | 弦的本征值：有限元与有限差分对比 | 图 5，练习 5 | | poisson_2d_disk.py | 二维线性三角形元：剖分、单元矩阵、稀疏组装、求解；节点、L^2、H^1 误差与实测阶 | 图 10，练习 9 | | heat_fem_1d.py | 扩散方程：有限元半离散 + Crank–Nicolson | 图 11，扩散方程数值例子 |</p>
+<p>运行说明与实验索引 · 综合实验与绘图程序 调用各章的计算模块，需要 NumPy、SciPy 和 Matplotlib。直接运行会依次复算各章的代表性结果，并将配图写入课程图片目录。</p>
+<h2 id="参考文献">参考文献</h2>
+<h3 id="延伸阅读建议">延伸阅读建议</h3>
+<p>与本章对应的教材：[7, 第 9 章] 和 [8, 第 7–8 章]，本讲义的主线取自这两本书。 动手实现：[12] 从一维问题出发，逐步讲解单元矩阵、组装和边界条件的程序实现，适合配合本章代码阅读；[54] 是纯 Python 的有限元库，接口与本章的 NumPy/SciPy 代码很接近。 工程视角：[9] 是经典的工程教材；[23] 对动力学问题（质量矩阵、中心差分、Newmark 方法）讲得很详细。 数学理论：先读免费讲义 [13]；再读 [24]（直观、兼顾本征值和时间问题）；系统的理论见 [10] 和 [11]。 与时间有关的问题：[26]。 流体与大规模求解：[44]（不可压缩流的有限元与快速迭代法）、[27]（稀疏线性方程组的迭代法）、[30]（鞍点问题综述）。 历史：[6] 讲述了 Ritz 与 Galerkin 方法的来龙去脉；[5] 是有限元方法八十年发展的综述。</p>
+<h3 id="文献列表">文献列表</h3>
+<p>[1] R. Courant. Variational methods for the solution of problems of equilibrium and vibrations. Bull. Amer. Math. Soc. 49(1), 1–23 (1943).</p>
+<p>[2] M. J. Turner, R. W. Clough, H. C. Martin, L. J. Topp. Stiffness and deflection analysis of complex structures. J. Aeronaut. Sci. 23(9), 805–823 (1956).</p>
+<p>[3] R. W. Clough. The finite element method in plane stress analysis. Proc. 2nd ASCE Conference on Electronic Computation, Pittsburgh, 1960.</p>
+<p>[4] 冯康. 基于变分原理的差分格式. 《应用数学与计算数学》, 2(4), 238–262 (1965).</p>
+<p>[5] W. K. Liu, S. Li, H. S. Park. Eighty years of the finite element method: birth, evolution, and future. Arch. Comput. Methods Eng. 29(6), 4431–4453 (2022). doi:10.1007/s11831-022-09740-9</p>
+<p>[6] M. J. Gander, G. Wanner. From Euler, Ritz, and Galerkin to modern computing. SIAM Rev. 54(4), 627–666 (2012). doi:10.1137/100804036</p>
+<p>[7] T. Pang. An Introduction to Computational Physics, 2nd ed. Cambridge University Press, 2006.（第 9 章：§9.2 基本有限元方法，§9.3 Ritz 变分方法，§9.4 高维系统，§9.5 非线性方程的有限元方法）</p>
+<p>[8] 陆金甫，关治. 《偏微分方程数值解法》（第 2 版）. 北京：清华大学出版社，2004.（第 7 章 数学物理方程的变分原理；第 8 章 有限元离散方法）</p>
+<p>[9] O. C. Zienkiewicz, R. L. Taylor, J. Z. Zhu. The Finite Element Method: Its Basis and Fundamentals, 7th ed. Butterworth-Heinemann, 2013.</p>
+<p>[10] S. C. Brenner, L. R. Scott. The Mathematical Theory of Finite Element Methods, 3rd ed. Texts in Applied Mathematics 15. Springer, 2008.（第 0 章 基本概念；第 1–2 章 Sobolev 空间与变分形式；第 8 章 最大模估计；第 12 章 混合方法）</p>
+<p>[11] P. G. Ciarlet. The Finite Element Method for Elliptic Problems. North-Holland, 1978；SIAM 重印本，Classics in Applied Mathematics 40, 2002.</p>
+<p>[12] M. G. Larson, F. Bengzon. The Finite Element Method: Theory, Implementation, and Applications. Texts in Computational Science and Engineering 10. Springer, 2013. doi:10.1007/978-3-642-33287-6</p>
+<p>[13] E. Süli. Lecture Notes on Finite Element Methods for Partial Differential Equations. Mathematical Institute, University of Oxford, 2025. （§1.1.3 Sobolev 空间；§2.4 Galerkin 正交性与 Céa 引理）</p>
+<p>[14] L. B. Wahlbin. Superconvergence in Galerkin Finite Element Methods. Lecture Notes in Mathematics 1605. Springer, 1995.</p>
+<p>[15] P. Virtanen et al. SciPy 1.0: fundamental algorithms for scientific computing in Python. Nat. Methods 17, 261–272 (2020). doi:10.1038/s41592-019-0686-2</p>
+<p>[16] J.-P. Aubin. Behavior of the error of the approximate solutions of boundary value problems for linear elliptic operators by Galerkin&#x27;s and finite difference methods. Ann. Scuola Norm. Sup. Pisa (3) 21(4), 599–637 (1967).</p>
+<p>[17] J. Nitsche. Ein Kriterium für die Quasi-Optimalität des Ritzschen Verfahrens. Numer. Math. 11, 346–348 (1968). doi:10.1007/BF02166687</p>
+<p>[18] J. Céa. Approximation variationnelle des problèmes aux limites. Ann. Inst. Fourier 14(2), 345–444 (1964). doi:10.5802/aif.181</p>
+<p>[19] A. H. Schatz. An observation concerning Ritz–Galerkin methods with indefinite bilinear forms. Math. Comp. 28, 959–962 (1974).</p>
+<p>[20] I. Babuška. The finite element method for elliptic equations with discontinuous coefficients. Computing 5, 207–213 (1970). doi:10.1007/BF02248021</p>
+<p>[21] W. Ritz. Über eine neue Methode zur Lösung gewisser Variationsprobleme der mathematischen Physik. J. Reine Angew. Math. 135, 1–61 (1909).</p>
+<p>[22] O. G. Ernst, M. J. Gander. Why it is difficult to solve Helmholtz problems with classical iterative methods. In: Numerical Analysis of Multiscale Problems, Lecture Notes in Computational Science and Engineering 83, pp. 325–363. Springer, 2012. doi:10.1007/978-3-642-22061-6_10</p>
+<p>[23] T. J. R. Hughes. The Finite Element Method: Linear Static and Dynamic Finite Element Analysis. Dover, 2000（Prentice-Hall 1987 年版的重印本）.</p>
+<p>[24] G. Strang, G. J. Fix. An Analysis of the Finite Element Method. Prentice-Hall, 1973；2nd ed., Wellesley-Cambridge Press, 2008.（第 6 章 本征值问题与极小极大原理；第 7 章 初值问题，§7.1 热方程的 Galerkin–Crank–Nicolson 方法）</p>
+<p>[25] R. Courant, D. Hilbert. Methods of Mathematical Physics, Vol. I. Interscience, 1953.（第 IV 章 变分法，包括自然边界条件）</p>
+<p>[26] V. Thomée. Galerkin Finite Element Methods for Parabolic Problems, 2nd ed. Springer Series in Computational Mathematics 25. Springer, 2006.（第 15 章 集中质量方法） doi:10.1007/3-540-33122-0</p>
+<p>[27] Y. Saad. Iterative Methods for Sparse Linear Systems, 2nd ed. SIAM, 2003.</p>
+<p>[28] M. R. Hestenes, E. Stiefel. Methods of conjugate gradients for solving linear systems. J. Res. Natl. Bur. Stand. 49, 409–436 (1952).</p>
+<p>[29] W. L. Briggs, V. E. Henson, S. F. McCormick. A Multigrid Tutorial, 2nd ed. SIAM, 2000.</p>
+<p>[30] M. Benzi, G. H. Golub, J. Liesen. Numerical solution of saddle point problems. Acta Numer. 14, 1–137 (2005). doi:10.1017/S0962492904000212</p>
+<p>[31] C. C. Paige, M. A. Saunders. Solution of sparse indefinite systems of linear equations. SIAM J. Numer. Anal. 12, 617–629 (1975).</p>
+<p>[32] Y. Saad, M. H. Schultz. GMRES: a generalized minimal residual algorithm for solving nonsymmetric linear systems. SIAM J. Sci. Stat. Comput. 7(3), 856–869 (1986). doi:10.1137/0907058</p>
+<p>[33] I. Babuška, A. K. Aziz. On the angle condition in the finite element method. SIAM J. Numer. Anal. 13(2), 214–226 (1976). doi:10.1137/0713021</p>
+<p>[34] P. G. Ciarlet, P.-A. Raviart. Maximum principle and uniform convergence for the finite element method. Comput. Methods Appl. Mech. Engrg. 2, 17–31 (1973).</p>
+<p>[35] D. Arndt, W. Bangerth, D. Davydov, T. Heister, L. Heltai, M. Kronbichler, M. Maier, J.-P. Pelteret, B. Turcksin, D. Wells. The deal.II finite element library: design, features, and insights. Comput. Math. Appl. 81, 407–422 (2021). doi:10.1016/j.camwa.2020.02.022</p>
+<p>[36] C. B. Barber, D. P. Dobkin, H. Huhdanpaa. The quickhull algorithm for convex hulls. ACM Trans. Math. Softw. 22(4), 469–483 (1996). doi:10.1145/235815.235821</p>
+<p>[37] C. Geuzaine, J.-F. Remacle. Gmsh: a three-dimensional finite element mesh generator with built-in pre- and post-processing facilities. Int. J. Numer. Methods Eng. 79(11), 1309–1331 (2009).</p>
+<p>[38] D. A. Dunavant. High degree efficient symmetrical Gaussian quadrature rules for the triangle. Int. J. Numer. Methods Eng. 21, 1129–1148 (1985).</p>
+<p>[39] R. Scott. Optimal L∞ estimates for the finite element method on irregular meshes. Math. Comp. 30, 681–697 (1976).</p>
+<p>[40] R. Haverkamp. Eine Aussage zur L∞-Stabilität und zur genauen Konvergenzordnung der H¹₀-Projektionen. Numer. Math. 44, 393–406 (1984). doi:10.1007/BF01405570</p>
+<p>[41] J. Crank, P. Nicolson. A practical method for numerical evaluation of solutions of partial differential equations of the heat-conduction type. Proc. Cambridge Philos. Soc. 43(1), 50–67 (1947). doi:10.1017/S0305004100023197</p>
+<p>[42] R. Courant, K. Friedrichs, H. Lewy. Über die partiellen Differenzengleichungen der mathematischen Physik. Math. Ann. 100, 32–74 (1928).</p>
+<p>[43] N. M. Newmark. A method of computation for structural dynamics. J. Eng. Mech. Div. (ASCE) 85(3), 67–94 (1959).</p>
+<p>[44] H. C. Elman, D. J. Silvester, A. J. Wathen. Finite Elements and Fast Iterative Solvers: with Applications in Incompressible Fluid Dynamics, 2nd ed. Oxford University Press, 2014.</p>
+<p>[45] V. Girault, P.-A. Raviart. Finite Element Methods for Navier–Stokes Equations: Theory and Algorithms. Springer Series in Computational Mathematics 5. Springer, 1986.</p>
+<p>[46] A. Limache, S. Idelsohn, R. Rossi, E. Oñate. The violation of objectivity in Laplace formulations of the Navier–Stokes equations. Int. J. Numer. Methods Fluids 54(6–8), 639–664 (2007). doi:10.1002/fld.1480</p>
+<p>[47] J. S. Dokken（整理）. The FEniCSx Tutorial: The Navier–Stokes equations. （应力张量、对称梯度与边界牵引力的推导）</p>
+<p>[48] J. G. Heywood, R. Rannacher, S. Turek. Artificial boundaries and flux and pressure conditions for the incompressible Navier–Stokes equations. Int. J. Numer. Methods Fluids 22(5), 325–352 (1996). doi:10.1002/(SICI)1097-0363(19960315)22:5&lt;325::AID-FLD307&gt;3.0.CO;2-Y1097-0363(19960315)22:5%3C325::AID-FLD307%3E3.0.CO;2-Y)</p>
+<p>[49] I. Babuška. The finite element method with Lagrangian multipliers. Numer. Math. 20, 179–192 (1973). doi:10.1007/BF01436561</p>
+<p>[50] F. Brezzi. On the existence, uniqueness and approximation of saddle-point problems arising from Lagrangian multipliers. RAIRO Anal. Numér. 8(R2), 129–151 (1974).</p>
+<p>[51] C. Taylor, P. Hood. A numerical solution of the Navier–Stokes equations using the finite element technique. Comput. Fluids 1(1), 73–100 (1973).</p>
+<p>[52] A. Logg, K.-A. Mardal, G. N. Wells (eds.). Automated Solution of Differential Equations by the Finite Element Method: The FEniCS Book. Lecture Notes in Computational Science and Engineering 84. Springer, 2012.</p>
+<p>[53] F. Hecht. New development in FreeFem++. J. Numer. Math. 20(3–4), 251–265 (2012). doi:10.1515/jnum-2012-0013</p>
+<p>[54] T. Gustafsson, G. D. McBain. scikit-fem: a Python package for finite element assembly. J. Open Source Softw. 5(52), 2369 (2020). doi:10.21105/joss.02369</p>
+<p>下载全套实验程序与数据（ZIP）</p></article><aside id="outline" class="outline" aria-label="本页目录" hidden><p class="eyebrow">本页目录</p><nav id="toc" aria-label="章节导航"></nav></aside></div>
+      <nav id="pager" class="pager" aria-label="上一篇与下一篇" hidden></nav>
+    </section>
+    <noscript><p>在线阅读需要启用 JavaScript。你也可以<a href="https://github.com/phyytang/phyytang.github.io/tree/main/materials">在 GitHub 上查看讲义</a>。</p></noscript>
+  </main>
+  <button id="to-top" class="to-top" type="button" hidden aria-label="回到顶部">↑</button>
+  <footer class="site-footer wrap">
+    <div class="footer-meta"><span>© Yong Tang · 讲义采用 <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 许可（第三方素材除外）</span><a href="../../../teaching/?note=materials/copyright.md">版权与使用说明</a></div>
+  </footer>
+</body>
+</html>

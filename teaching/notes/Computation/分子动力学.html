@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在液氩中挑出一个原子，给它做个想象中的记号。短短一段时间里，它沿着原来的速度方向前进，随后受到邻居的作用，方向不断改变。再过一会儿，围在它身边的原子也换了一批。如果把这段运动逐帧记录下来，我们能从中读出液体的温度吗？能看出液体里相邻两个…">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://phyytang.github.io/teaching/notes/Computation/%E5%88%86%E5%AD%90%E5%8A%A8%E5%8A%9B%E5%AD%A6.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="分子动力学 · 计算物理">
+  <meta property="og:description" content="在液氩中挑出一个原子，给它做个想象中的记号。短短一段时间里，它沿着原来的速度方向前进，随后受到邻居的作用，方向不断改变。再过一会儿，围在它身边的原子也换了一批。如果把这段运动逐帧记录下来，我们能从中读出液体的温度吗？能看出液体里相邻两个…">
+  <meta property="og:url" content="https://phyytang.github.io/teaching/notes/Computation/%E5%88%86%E5%AD%90%E5%8A%A8%E5%8A%9B%E5%AD%A6.html">
+  <meta property="og:site_name" content="phyytang · 课程与讲义">
+  <title>分子动力学 · 计算物理 · phyytang</title>
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="../../../vendor/katex/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=2b6cc640f749">
+  <script defer src="../../../vendor/marked/lib/marked.umd.js"></script>
+  <script defer src="../../../vendor/dompurify/dist/purify.min.js"></script>
+  <script defer src="../../../vendor/katex/dist/katex.min.js"></script>
+  <script defer src="../../../assets/site.js?v=de40e58148fc"></script>
+  <script defer src="../../../assets/visits.js?v=7fd897b610da"></script>
+</head>
+<body data-root="../../../" data-note="materials/Computation/分子动力学.md">
+  <a class="skip-link" href="#main">跳转到正文</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../../../teaching/"><span class="brand-mark" aria-hidden="true">p.</span> phyytang <span class="brand-divider">/</span> 教学</a>
+    <nav aria-label="主导航"><a href="../../../">个人主页</a><a href="../../../teaching/">课程目录</a></nav>
+  </header>
+  <main id="main" class="wrap">
+    
+    <section id="reader" aria-label="讲义阅读">
+      <div class="reader-toolbar"><a id="reader-back" href="../../../teaching/courses/computational-physics/">← 计算物理目录</a><button id="toc-toggle" class="toc-toggle" type="button" hidden aria-expanded="false" aria-controls="outline">本页目录</button></div>
+      <p id="note-meta" class="note-meta" hidden></p>
+      <p id="reader-status" role="status" hidden></p>
+      <div class="reading-layout"><article id="note" class="markdown-body" aria-label="讲义正文" data-prerendered><h1 id="分子动力学">分子动力学</h1>
+<p>在液氩中挑出一个原子，给它做个想象中的记号。短短一段时间里，它沿着原来的速度方向前进，随后受到邻居的作用，方向不断改变。再过一会儿，围在它身边的原子也换了一批。如果把这段运动逐帧记录下来，我们能从中读出液体的温度吗？能看出液体里相邻两个原子通常相隔多远吗？</p>
+<p>本章要做的工作与观看这段录像很相似。先根据力学规律生成每一帧，再从许多帧里提取稳定的统计规律。前一件事要求我们选对原子间的力和时间步长，后一件事要求我们知道何时开始记录、记录多久，以及哪些画面其实几乎一样。</p>
+<p>主要参考书：顾昌鑫 等，《计算物理学》[1]；Pang，《An Introduction to Computational Physics》[2]；Frenkel &amp; Smit，《Understanding Molecular Simulation》[3]；Allen &amp; Tildesley，《Computer Simulation of Liquids》[4]。其它文献在正文中按编号引用，完整列表见文末“参考文献”。</p>
+<h2 id="导读">导读</h2>
+<h3 id="学习目标">学习目标</h3>
+<p>学完本章，你应当能够：</p>
+<p>说明分子动力学（MD）与蒙特卡罗方法的区别，以及“时间平均 = 系综平均”（各态历经）的含义； 写出 Lennard-Jones 势和相应的力，理解约化单位； 实现周期性边界条件和最小像力约定； 推导 Verlet 与速度 Verlet 算法，理解它们为什么适合长时间模拟； 完成一次完整的 MD 模拟：初始化 → 平衡 → 采样，计算温度、能量、径向分布函数； 了解恒温方法和量子分子动力学（Car–Parrinello）的基本思想。</p>
+<h3 id="先修知识">先修知识</h3>
+<p>经典力学：牛顿方程、哈密顿方程、守恒量； 统计力学：微正则系综、正则系综、能均分定理、Maxwell 速度分布； 常微分方程的数值解法（差分格式）； 会运行简单的 Python 程序（NumPy）。</p>
+<h3 id="如何使用本讲义">如何使用本讲义</h3>
+<p>先完成周期性边界、速度 Verlet 和液氩这三部分。若更关心原子间的力从何而来，可读过《密度泛函理论》中的原子受力一节后，再回到量子分子动力学。</p>
+<p>推导和练习答案可以展开阅读。配套程序与图表的对应关系列在文末，建议先写下自己的预测，再与计算结果比较。</p>
+<h3 id="一次-md-模拟的流程">一次 MD 模拟的流程</h3>
+<h2 id="物理研究中的确定论模拟方法">物理研究中的确定论模拟方法</h2>
+<p>设想把刚才的录像打乱顺序。如果只想知道两个原子相隔某个距离的情形有多常见，打乱每一帧的先后次序，对最后的距离直方图没有影响。</p>
+<p>现在换一个问题。一个原子此刻向右运动，过一段时间还会向右运动吗？这时必须知道画面的先后次序，以及中间相隔的真实时间。这个区别解释了为什么两种方法都能研究平衡结构，而研究动力学还要格外留意生成样本的方式。</p>
+<p>在对分子体系的计算机模拟中，体系的状态由每个分子的坐标和动量描述，即相空间中的一个点；模拟就是在相空间中产生一系列状态。按照产生这些状态的方法，模拟方法分为两类：</p>
+<p>| | 分子动力学（确定性模拟） | 蒙特卡罗方法（随机模拟） | |---|---|---| | 状态如何产生 | 数值求解运动方程，状态按时间顺序演化 | 按概率分布随机抽样（如 Metropolis 算法 [5]） | | 是否有真实时间 | 有：可以研究动力学性质（扩散、输运、弛豫） | 普通 Metropolis 抽样没有物理时间，只用于平衡态性质；动力学蒙特卡罗（kinetic MC）[6] 等方法在给定跃迁速率时也能研究动力学 | | 平均方式 | 沿轨迹的时间平均 | 对样本的系综平均 |</p>
+<p>通常的分子动力学方法：数值求解体系中 N 个分子所遵循的经典运动方程，得到每个分子在每个时刻的坐标和动量（相空间轨迹），然后用统计方法计算多体系统的静态和动态性质，得到宏观物理量。这一方法最早由 Alder 和 Wainwright 用于硬球体系 [7]；Rahman 在 1964 年第一次用它模拟了用 LJ 势描述的液氩 [8]。系统的介绍见 [3, 4]。</p>
+<p>模拟的限制和处理：模拟时间有限、体系大小有限。把时间平均当作系综平均，依赖于各态历经（ergodic）假设：在无限长时间内，轨迹按微正则分布访问能量曲面上（与其它守恒量相容）的区域。对实际的有限长模拟，这还不够：轨迹还必须混合得足够快，使模拟时间远长于体系的弛豫时间，从而充分采样相空间中有统计权重的区域。对低温固体、玻璃或存在高能垒的体系，这一条件可能不满足，有限时间的时间平均会依赖于初始构型 [3, 9]。</p>
+<h2 id="分子动力学方法的分类">分子动力学方法的分类</h2>
+<p>经典分子动力学方法（平衡态和非平衡态） 量子分子动力学方法（从头计算、第一性原理计算）</p>
+<p>分类示意：</p>
+<p>经典 MD 平衡态 MD 微正则系综（NVE）：粒子数、体积、能量固定 正则系综（NVT）：温度固定 等温等压系综（NPT） 等焓等压系综（NPH） 非平衡态 MD（如施加外场、温度梯度，研究输运系数）[10] 量子 MD</p>
+<h2 id="分子动力学模拟的基本步骤">分子动力学模拟的基本步骤</h2>
+<p>1. 设定模拟的物理模型，建立运动方程； 2. 给定初始条件，数值求解运动方程； 3. 趋于平衡的计算过程； 4. 宏观物理量的计算。</p>
+<h3 id="设定物理模型">设定物理模型</h3>
+<p>对于经典分子动力学，研究体系中的每个分子（粒子）都遵循牛顿运动定律：</p>
+<p>即体系内其它粒子对 i 粒子作用力的总和（这里假设力是两体中心力，\hat r_{ij} 为从 j 指向 i 的单位矢量）。</p>
+<p>力通常由势能函数给出：F=-\dfrac{\mathrm dV}{\mathrm dr}，比如牛顿万有引力势、分子间相互作用势。势函数的选取是建模的关键：它决定了模拟结果能在多大程度上代表真实材料。</p>
+<h4 id="哈密顿动力学">哈密顿动力学</h4>
+<p>其中 E_K 为动能，E_P 为势能；V(r_{ij}) 为两体相互作用势能，U_{\mathrm{ext}} 为外势能。哈密顿方程为 [11]</p>
+<p>哈密顿形式的好处是揭示了运动方程的几何结构（辛结构——相空间体积守恒是它的推论之一——以及时间反演对称）[12]，后面会看到，好的积分算法应该保留这些结构。</p>
+<p>假如只能观察两个原子，你会怎样从势能曲线预言它们会靠近还是分开？先在图 2 上选一个距离，沿曲线向右走一点。若势能下降，增大间距会降低势能，径向力便指向间距增大的方向。反过来，若势能上升，两个原子就相互吸引。记住这条读图方法，再看势能为零的位置和斜率为零的位置各在哪里。</p>
+<h4 id="势函数">势函数</h4>
+<p>硬球势模型（最早的 MD 模拟使用的就是硬球 [7]）</p>
+<p>Lennard-Jones 位势（描述惰性气体原子之间的相互作用）[13]</p>
+<p>r^{-6} 项：吸引，来自瞬时电偶极矩之间的范德瓦尔斯力（London 色散力 [14]，参见《密度泛函理论》中 \mathrm H_2 的例子）； r^{-12} 项：排斥，来自电子云重叠时的 Pauli 排斥，12 次方主要是为了计算方便（它是 6 次方的平方），真实的短程排斥更接近指数形式；LJ 势的适用范围与局限见 [15]； \epsilon：势阱深度；\sigma：V=0 处的距离；势能极小点在 r_{\min}=2^{1/6}\sigma\approx1.12\sigma。</p>
+<p>对应的力的 x 分量为</p>
+<p>y、z 分量同理。</p>
+<p>F=-\dfrac{\mathrm dV}{\mathrm dr}=\dfrac{4\epsilon}{r}\left[12\left(\dfrac\sigma r\right)^{12}-6\left(\dfrac\sigma r\right)^6\right]=\dfrac{48\epsilon}{r}\left[\left(\dfrac\sigma r\right)^{12}-\dfrac12\left(\dfrac\sigma r\right)^6\right]。</p>
+<p>沿 x 方向的分量要乘以 \dfrac{x_i-x_j}{r}：</p>
+<p>写成这种形式的好处是只用到 r^2，计算时不必开平方。</p>
+<p>约化单位。 MD 程序中通常取 \sigma、\epsilon、m 为长度、能量、质量的单位（k_B=1），于是时间单位为 \sqrt{m\sigma^2/\epsilon}，约化温度 T^=k_BT/\epsilon，约化密度 \rho^=\rho\sigma^3。对氩，\sigma\approx3.4\,\text{Å}，\epsilon/k_B\approx120\,\mathrm K（Rahman 采用的参数 [8]），时间单位约 2.15\,\mathrm{ps}。这样做既避免了很大或很小的数，也使结果适用于所有可以用 LJ 势描述的物质 [4]。</p>
+<p>截断。 LJ 势在 r=2.5\sigma 处只剩势阱深度的约 1.6%，通常在截断半径 r_c（如 2.5\sigma）以外忽略相互作用，并把势能整体平移，使 V(r_c)=0（“截断并平移”）。平移使势能在 r_c 处连续，粒子进出截断球时能量不再跳跃；但平移不改变力，力在 r_c 处仍然不连续：</p>
+<p>若需要力也连续，可以再减去一个线性项（“力平移”，使 F(r_c)=0），或在 r_c 附近用光滑的切换函数把势能逐渐减到零 [16, 17]。要注意，截断、平移、平滑都改变了模型本身：所得的势能、压强等与完整的 LJ 体系略有差别，相图甚至会明显移动 [18]，报告结果时要说明所用的截断方式，必要时加上截断外的长程修正 [4]。</p>
+<p>其它常用势：Morse 势（共价键）[19]、Kihara 势 [20]、谐振子势（弹簧）、多体势（如金属中的嵌入原子势 [21]）等。</p>
+<h4 id="守恒量微正则系综">守恒量（微正则系综）</h4>
+<p>这些守恒量是检验程序正确性的重要工具：如果模拟中总能量明显漂移，多半是时间步长太大或者力算错了。（采用周期性边界条件后，角动量不再守恒 [4]。）</p>
+<p>模拟液体内部的一小块体积时，直接给盒子加上硬壁会带来一个麻烦。靠墙的粒子少了半边邻居，碰到墙还会突然反弹。真实的大块液体内部并没有这种边界。下面把盒子的相对两面接起来，看看这样做如何改变我们量距离的方式。</p>
+<h4 id="周期性边界条件与最小像力约定">周期性边界条件与最小像力约定</h4>
+<p>实际模拟不可能包含宏观数目（\sim10^{23}）的粒子，只能在一个小的基本元胞中进行。为了消除器壁的影响，令线度为 L、体积为 L^3 的元胞在空间中周期性重复无穷多次，即周期性边界条件 [3, 4]：</p>
+<p>粒子从一侧移出元胞，就从对侧的对应位置移入。</p>
+<p>最小像力约定：每个粒子只与另外 N-1 个粒子各自的“最近的像”相互作用：</p>
+<p>每个坐标分量的最小像位移为 \Delta x\leftarrow\Delta x-L\cdot\mathrm{round}(\Delta x/L)（y、z 方向同理）。这要求截断半径 r_c&lt;L/2，否则一个粒子可能同时与另一个粒子的两个像相互作用（lj_md.py 中对此做了检查）。</p>
+<p>例如盒长为 L，两个粒子的横坐标分别为 0.02L 和 0.98L。沿盒内直线量得 0.96L，跨过周期边界却只有 0.04L。计算短程相互作用时要用后者。若研究同一个粒子长时间走了多远，又必须记住它穿过边界的次数，否则轨迹会被反复折回盒内，均方位移也就失去了应有的长时间行为。</p>
+<h3 id="给定初始条件">给定初始条件</h3>
+<p>求解运动方程需要给定初始条件，如初始位置和速度（具体需要什么取决于算法）。</p>
+<p>通常系统的初始条件未知。对混合足够快的体系，平衡态性质不依赖于初始条件的细节：模拟时间远长于弛豫时间后，系统会“忘记”初始构型。但要注意两点：</p>
+<p>在 NVE 模拟中总能量守恒，初始条件决定了总能量，从而决定了平衡后的温度——这部分信息是不会被“忘记”的； 如果体系存在很高的能垒（低温固体、玻璃等），有限时间的模拟可能一直停留在初态附近，并不能充分采样。</p>
+<p>常用的初始条件：</p>
+<p>1. 初始位置处在离散网格上，初始速度服从 Maxwell–Boltzmann 分布； 2. 初始位置处在网格上，初速度为 0； 3. 初始位置和初速度都是随机分布。</p>
+<p>实践中最常用的是第 1 种：液体和固体模拟通常从面心立方（fcc）晶格出发（避免粒子重叠导致巨大的排斥力），速度取对应温度的高斯分布，再减去质心速度使总动量为零。随机位置（第 3 种）容易让两个粒子靠得太近，第一步就“爆炸”[4]。</p>
+<p>本节要点 经典 MD：数值求解 N 粒子的牛顿方程，时间平均代替系综平均（各态历经假设）。 LJ 势 4\epsilon[(\sigma/r)^{12}-(\sigma/r)^6]；约化单位 \sigma=\epsilon=m=1；截断并平移。 周期性边界条件 + 最小像力约定模拟无限大体系；守恒量用于检验程序。</p>
+<h3 id="练习">练习</h3>
+<p>1. 求 LJ 势的极小点位置和极小值；在 r=2.5\sigma 处，V 是势阱深度的百分之几？ 2. 对氩（\sigma=3.4\,\text{Å}，\epsilon/k_B=120\,\mathrm K，原子质量 39.95 u），约化温度 T^=0.722、约化密度 \rho^=0.8442 对应的温度和质量密度是多少？ 3. 计算 N 个粒子的所有两两相互作用需要多少次运算？当 N=10^5 时如何减少计算量？</p>
+<p>1. V&#x27;(r)=0\Rightarrow r_{\min}=2^{1/6}\sigma\approx1.122\sigma，V(r_{\min})=-\epsilon。V(2.5\sigma)=4\epsilon(2.5^{-12}-2.5^{-6})\approx-0.0163\epsilon，约为 1.6%。 2. T=0.722\times120\,\mathrm K\approx87\,\mathrm K；数密度 n=0.8442/\sigma^3\approx2.15\times10^{22}\,\mathrm{cm^{-3}}，乘以原子质量 6.63\times10^{-23}\,\mathrm g 得 \approx1.42\,\mathrm{g/cm^3}，正是液氩在沸点附近的状态。 3. N(N-1)/2 对，计算量 \propto N^2。有截断时，每个粒子只与 r_c 内的少数邻居相互作用：用元胞链表（把盒子分成边长 \ge r_c 的小格，只检查相邻小格）[22] 或 Verlet 邻居表（定期记录每个粒子 r_c+\delta 内的邻居）[23]，计算量降为 \propto N，详见 [4]。</p>
+<p>给定第一帧，力由这一帧的构型决定。难点在下一帧。粒子只要一动，邻居的距离就在变，加速度也就跟着变。先设想一步时间短到足以把加速度看作常数，就会得到熟悉的匀加速位移公式。随后再用新位置算一次力，利用前后两次加速度改进速度的估计。带着这个想法读速度 Verlet 的几个步骤，就会知道第二次用力的原因。</p>
+<h3 id="数值求解运动方程">数值求解运动方程</h3>
+<h4 id="verlet-方法">Verlet 方法</h4>
+<p>Verlet 在 1967 年的 LJ 液体模拟中使用了下面的算法 [23]；在天体力学中它更早就被 Störmer 使用，所以也称 Störmer–Verlet 方法 [24]。以 m_i\dfrac{\mathrm d^2\vec r_i}{\mathrm dt^2}=\vec f_i 为例。令</p>
+<p>对二阶时间导数采用中心差分（t=k\tau）：</p>
+<p>这里位置公式中的 O(\tau^4) 是把精确解代入三点递推式后剩下的残差，并不是“走一步的误差”，更不是最终结果的误差。各种误差阶数的区别见下面的推导。</p>
+<p>把 \vec R(t\pm\tau) 在 t 处展开：</p>
+<p>两式相加，奇数阶项（包括速度和三阶导数 \vec R^{(3)}）全部抵消：</p>
+<p>(1) 三点公式的残差是 O(\tau^4)。 这是精确解代入式 (5) 后的未归一化残差。</p>
+<p>(2) 速度 Verlet 的一步局部误差是 O(\tau^3)。 从准确的状态 (\vec R(t),\vec V(t)) 出发，用式 (6) 走一步：</p>
+<p>（\dot{\vec G}、\ddot{\vec G} 是沿真实轨迹的时间导数。速度误差来自梯形公式；用有误差的位置计算新力，乘以 \tau/2 后只带来 O(\tau^4) 的修正。）所以，对完整状态 (\vec R,\vec V) 而言，一步的局部误差是 O(\tau^3)。这与 (1) 并不矛盾：二步递推式 (5) 的“状态”是 (\vec R_k,\vec R_{k-1})，起步值 \vec R_1 本身就带有 O(\tau^3) 的误差。</p>
+<p>(3) 全局误差是 O(\tau^2)。 对一步法，O(\tau^3) 的局部误差经过 t/\tau 步累积，在稳定的前提下给出 O(\tau^2) 的全局误差。用二步递推式 (5) 来看则需要多想一步：误差 \vec e_k 满足 \vec e_{k+1}-2\vec e_k+\vec e_{k-1}=\tau^2(\partial\vec G/\partial\vec R)\vec e_k+\vec\delta_k，其中 \vec\delta_k=O(\tau^4) 是残差。忽略右边第一项，齐次方程的解 \vec e_k\propto k 线性增长，所以残差的贡献是一个二重求和，\vec e_n\sim\sum_{j&lt;n}(n-j)\vec\delta_j\sim n^2\tau^4=t^2\tau^2；起步误差 \vec e_1=O(\tau^3) 线性传播，给出 \vec e_n\sim n\vec e_1\sim t\tau^2。两者都是 O(\tau^2)：Verlet 是二阶方法。（在固定的有限时间区间上，\tau^2\partial\vec G/\partial\vec R 一项只改变常数因子，不改变阶数。）</p>
+<p>| 对象 | 阶数 | |---|---| | 位置 Verlet 三点公式的残差 | O(\tau^4) | | 速度 Verlet 对完整状态 (\vec R,\vec V) 的一步局部误差 | O(\tau^3) | | 固定时间区间上的全局误差 | O(\tau^2) |</p>
+<p>更系统的误差分析见 [24, 25]。</p>
+<p>Verlet 算法只需要开始的两组坐标 \vec R_0、\vec R_1 即可执行。如何得到 \vec R_1？把第一个时间步内的加速度近似为常数，用 Taylor 展开：</p>
+<p>优点：简单，每步只算一次力；时间反演对称；在下文所述的条件下，长时间模拟中能量误差有界、没有系统漂移。</p>
+<p>缺点：速度没有出现在递推式中，只能事后由式 (5) 算出，比坐标“慢”一步；\tau^2\vec G_k 这一小量与 \vec R 相加时有舍入误差。</p>
+<h4 id="速度-verlet-算法">速度 Verlet 算法</h4>
+<p>把位置和速度放在同一时刻推进：</p>
+<p>先用旧的加速度更新位置，在新位置上算出新的力 \vec G_{k+1}，再用新旧加速度的平均更新速度。它与 Verlet 算法 (5) 给出完全相同的轨迹（练习 4），但同一时刻的位置和速度都有，是目前最常用的 MD 积分算法。这一写法由 Swope 等人给出 [26]。</p>
+<p>精度的含义。 位置三点关系中的 O(\tau^4) 是未除以 \tau^2 的局部残差。固定总时间，把步长减半，速度 Verlet 的位置与速度全局误差在渐近区都约减为原来的四分之一。</p>
+<p>为什么 MD 偏爱 Verlet 而不是四阶 Runge–Kutta？ 速度 Verlet 是辛（symplectic）算法 [12, 25]：它的一步映射 (\vec R_k,\vec P_k)\mapsto(\vec R_{k+1},\vec P_{k+1}) 是一个正则变换，保持相空间的辛形式 \sum_i\mathrm d\vec r_i\wedge\mathrm d\vec p_i。相空间体积守恒是辛性的推论之一，但仅仅保持体积并不等于辛。此外它还是时间反演对称的。</p>
+<p>这类算法的长期行为可以用后向误差分析来理解：数值轨迹可以看作一个修正哈密顿量（“影子哈密顿量”）</p>
+<p>的近似精确流。这个级数一般只是形式展开，通常并不收敛，所以一般不存在一个被精确守恒的“影子能量”；但把它截断到适当的阶后，数值解在很长的时间内（对解析的哈密顿量，可达 \mathrm e^{c/\tau} 量级）近似守恒截断后的 \tilde{\mathcal H} [27, 28, 29]。因此，对足够光滑的哈密顿系统，在固定且足够小的步长下，Verlet 的能量误差在很长时间内保持为 O(\tau^2) 的有界振荡，没有系统漂移。Runge–Kutta 等非辛算法即使单步更精确，能量误差通常会随时间系统地增长。MD 往往要积分 10^6 步以上，这种长期性质比单步精度更重要。</p>
+<p>这个结论有前提：力要足够光滑（截断处力不连续、邻居表更新不及时都会引入漂移），步长要固定（变步长会破坏这一性质 [29]），并且步长要远小于最快运动的时间尺度。另外，能量守恒得好不等于轨迹准确，沿轨道的相位误差或轨道朝向的偏差仍可能随时间累积。</p>
+<p>在把算法用于许多原子之前，先让它算一条我们知道答案的轨道。高偏心率轨道尤其适合做这个检验。彗星在远处慢慢移动，在近日点附近却迅速转向。一个时间步若在远处看起来足够小，到近日点可能已经跨过了最需要细算的那一段。</p>
+<h4 id="例高偏心率开普勒轨道哈雷彗星型轨道">例：高偏心率开普勒轨道（哈雷彗星型轨道）</h4>
+<p>用速度 Verlet 算法研究一颗彗星绕太阳运动时位置和速度随时间的变化。运动方程为</p>
+<p>初始条件 x_0=1.966843，y_0=0，v_{x0}=0，v_{y0}=0.815795，k=4\pi^2\approx39.478。</p>
+<p>单位。 由初始的能量和角动量可以算出：半长轴 a\approx1.000000，偏心率 e\approx0.966843，周期 P\approx1.000000。也就是说，这里长度以轨道半长轴 a 为单位，时间以轨道周期 P 为单位；由开普勒第三定律 [11] GM=4\pi^2a^3/P^2，在这组单位下 k=GM=4\pi^2。偏心率 0.967 正是哈雷彗星轨道的偏心率 [30]，所以这条轨道与哈雷彗星的轨道形状相同；对真实的哈雷彗星，a\approx17.9\,\mathrm{AU}、P\approx76 年 [30]，把图中的长度和时间分别乘以这两个数即可。（如果把长度和时间理解为 AU 和年，那么这是一条半长轴 1 AU、周期 1 年的假想轨道，并不是哈雷彗星。）</p>
+<p>远日点 r=a(1+e)\approx1.97a，近日点 r=a(1-e)\approx0.033a，两者相差约 60 倍。近日点附近速度极大，需要很小的步长。</p>
+<p>三种积分方法的比较（步长 h=10^{-4}P，积分到 t=5P），能量误差之外，还与精确的开普勒解（解开普勒方程 u-e\sin u=M [11]，u 为偏近点角，M=2\pi t/P 加初相为平近点角）比较了位置误差：</p>
+<p>| 方法 | 每步新增的力计算次数 | 5 个周期内最大相对能量误差 | 结束时相对能量误差 | 结束时位置误差 \lvert\vec r-\vec r_{\mathrm{exact}}\rvert/a | |---|---|---|---|---| | 显式 Euler | 1 | 7.6（发散） | 7.3 | 70（已逃逸） | | 速度 Verlet | 1 | 8\times10^{-2}（在近日点） | 1\times10^{-13} | 2.7\times10^{-2} | | 四阶 Runge–Kutta | 4 | 2.2\times10^{-4} | 2.2\times10^{-4}（持续增长） | 8.6\times10^{-4}（近日点处瞬时可达 3\times10^{-2}） |</p>
+<p>从这个例子可以看到两点：</p>
+<p>不能只看末点。 速度 Verlet 结束时的相对能量误差只有 10^{-13} 量级，但这只是因为末点恰好在远日点附近；它的最大能量误差约 8%，出现在每次经过近日点时（t=0.5P,1.5P,\dots）。 再检查轨道的方向。 速度 Verlet 在第五个周期末的相对能量误差仅约 10^{-13}，位置误差却有 0.027a。开普勒问题的能量决定半长轴，能量和角动量大小共同决定偏心率，但这些量不能指定椭圆长轴在轨道平面内的方向。</p>
+<p>数值实验 轨道转了多少？</p>
+<p>在牛顿反平方引力下，偏心率矢量指向近心点。这里 \vec r 是相对位置，\vec v 是相对速度，k=GM。将 \vec v\times(\vec r\times\vec v) 展开可得</p>
+<p>对解析轨道，\vec r\times\vec v 守恒，且 \dot{\vec v}\times(\vec r\times\vec v)/k=\mathrm d(\vec r/r)/\mathrm dt，因此 \dot{\vec e}=0。对数值轨道，每经过约一个周期便记录一次 \vec e 相对初始方向的有向转角 \Delta\varpi。若误差主要来自拱线转动，远日点的横向偏移应接近 a(1+e)|\Delta\varpi|。</p>
+<p>| 步长（周期为单位） | 第五圈末转角（rad） | 位置误差除以 a | 反向旋转后剩余误差除以 a | |---:|---:|---:|---:| | 10^{-4} | -0.013760 | 2.706\times10^{-2} | 4.035\times10^{-6} | | 5\times10^{-5} | -0.003446 | 6.777\times10^{-3} | 1.010\times10^{-6} |</p>
+<p>由初值反算精确周期，在相同物理时刻比较解析解与数值解。第一行的几何估计为 1.966843\times0.013760\simeq0.02706。反向旋转后位置差缩小了约 6700 倍，说明这组参数下末点的主要误差来自数值进动。方向对齐只是为了诊断，不能消除积分误差。对于近圆轨道，\vec e 很短，方向容易受扰动，宜另用轨道相位检验。</p>
+<p>轨道方向与步长检验</p>
+<p>配套程序 · integrator_compare.py</p>
+<p>读图 6A 时，可以想象每绕行一周，就在纸上标出这一次离太阳最近的方向。如果这些标记缓慢转动，而能量曲线只在一个窄带内起伏，就说明轨道的方向误差正在积累。能量只给出轨道的一项约束，同样能量的椭圆完全可以朝向不同方向。回到多粒子问题，我们也需要为真正关心的物理量单独做步长检验。</p>
+<h3 id="宏观物理量的计算">宏观物理量的计算</h3>
+<p>由初始条件 \{\vec r^{(N)}(0)\}、\{\vec p^{(N)}(0)\} 出发，积分得到相空间轨迹 \{\vec r^{(N)}(t)\}、\{\vec p^{(N)}(t)\}。宏观物理量 A 是它沿轨迹的时间平均 [4]：</p>
+<p>t_0 之前的平衡过程不计入平均。实际计算中是对离散的时间步求平均，例如平均动能</p>
+<p>温度由能均分定理给出 [4]：每个自由度平均动能为 \frac12k_BT，</p>
+<p>d 为空间维数。不扣除整体平动时，T=\dfrac{E_K}{\frac d2Nk_B} 对应 N_f=dN，N 很大时两者差别可以忽略。本讲义的程序（三维，质心静止）统一采用 N_f=3N-3，下面的式 (9) 也与之一致。</p>
+<p>势能的时间平均：</p>
+<p>其它常用的量：</p>
+<p>压强（维里定理 [4]）：</p>
+<p>其中 K 是总动能，\vec r_{ij}=\vec r_i-\vec r_j（最小像），\vec F_{ij} 是 j 对 i 的力。若把 2\langle K\rangle 写成 3Nk_BT，就得到常见的 P=\rho k_BT+\frac{1}{3V}\langle\sum_{i&lt;j}\vec r_{ij}\cdot\vec F_{ij}\rangle；但按式 (8) 去除质心运动后 2\langle K\rangle=(3N-3)k_BT，两种写法相差 O(1/N)。直接用动能形式可以避免这种不一致。截断势还要加上截断外的长程修正； 径向分布函数 g(r)：距离某个粒子 r 处找到另一个粒子的概率，相对于理想气体的比值。它反映液体的局部结构，可以由 X 射线或中子散射实验测量 [31]； 扩散系数（动力学量，需要真实的时间演化，MD 可以直接计算）由 Einstein 关系 [4, 32] 给出：D=\lim_{t\to\infty}\dfrac{\langle|\vec r(t)-\vec r(0)|^2\rangle}{6t}。这里的 \vec r(t) 必须用展开坐标，即不折回盒内的连续轨迹；否则粒子穿过边界时位移会突然跳变 L。lj_md.py 中另外记录了展开坐标，并输出均方位移。普通 Metropolis 抽样没有物理时间，不能直接给出 D；动力学蒙特卡罗在已知跃迁速率时也可以研究扩散 [6]。</p>
+<p>本节要点 Verlet 与速度 Verlet：全局二阶、时间反演对称、辛；对光滑的力和固定的小步长，能量误差在很长时间内有界、无系统漂移，是 MD 的标准算法。 区分三点公式的残差 O(\tau^4)、一步局部误差 O(\tau^3) 和全局误差 O(\tau^2)；能量守恒得好不等于轨迹准确。 步长要能分辨最快的运动（如彗星过近日点、分子振动）。 宏观量 = 平衡后沿轨迹的时间平均；温度由动能和自由度数给出。</p>
+<h3 id="练习-1">练习</h3>
+<p>4. 证明速度 Verlet (6) 与 Verlet (5) 给出相同的位置序列。 5. 运行 lj_md.py，把时间步长分别改为 0.01 和 0.02（保持模拟总时间和随机数种子不变），比较 NVE 阶段总能量的涨落。涨落与 \tau 是什么关系？ 6. 为什么图 6(b) 中速度 Verlet 的能量误差只在近日点处出现尖峰？</p>
+<p>4. 写出 \vec R_{k+1}=\vec R_k+\tau\vec V_k+\frac{\tau^2}{2}\vec G_k 和 \vec R_k=\vec R_{k-1}+\tau\vec V_{k-1}+\frac{\tau^2}{2}\vec G_{k-1}，两式相减，再用 \vec V_k-\vec V_{k-1}=\frac\tau2(\vec G_{k-1}+\vec G_k) 消去速度，得到 \vec R_{k+1}-2\vec R_k+\vec R_{k-1}=\tau^2\vec G_k。 5. 取相同的模拟时间（如 步长取 0.01 时平衡 500 步、生产 1500 步，种子相同），NVE 阶段每个粒子总能量的标准差约为 2.2\times10^{-4}（\tau=0.005）、7.6\times10^{-4}（0.01）、2.8\times10^{-3}（0.02），\tau 加倍时增大约 3.5–3.7 倍，接近 4 倍：涨落 \propto\tau^2，与二阶辛方法的后向误差分析一致 [25]。在这段模拟时间内，三种步长都没有可分辨的系统漂移（线性拟合的斜率在 10^{-4} 每时间单位以下）。 6. 能量误差来自截断误差，正比于 \tau^2 乘以轨迹的高阶导数。近日点处速度和加速度变化最剧烈，局部误差最大；但速度 Verlet 是辛且时间反演对称的，离开近日点后误差又“还回去”，所以表现为周期性尖峰而不是累积。</p>
+<h2 id="平衡态分子动力学模拟">平衡态分子动力学模拟</h2>
+<p>下面讨论微正则系综（E、N、V 不变）和正则系综（N、V、T 不变）的模拟 [3, 9]。本文都在质心静止参考系中模拟，取总动量 \vec P=0；这是一个方便的选择，而不是系综定义本身的要求。</p>
+<h3 id="微正则系综">微正则系综</h3>
+<p>孤立的多粒子体系，粒子质量相同，相互作用位势球对称（只与距离有关）：</p>
+<p>四个约束：</p>
+<p>1. 能量 E 守恒； 2. 粒子数 N 恒定； 3. 体积 V 不变； 4. 选择质心静止参考系：总动量 \vec P=0（MD 中总动量守恒，初始取零后一直为零）。</p>
+<p>利用 Verlet 算法（记 t_n=nh，\vec r_i^{(n)}=\vec r_i(t_n)，\vec F_i^{(n)} 为 t_n 时刻粒子 i 受的合力）：</p>
+<p>实际操作中，初始时刻的总能量不一定正好是想要的值。通常先对速度做几次标度（乘以一个因子）把能量调到目标值，然后不再干预，检验 E 是否守恒。</p>
+<p>在孤立盒子里，粒子爬上势能较高的构型时，部分动能会转化成势能，瞬时温度随之变化。现在让盒子和一个大热库接触，盒子还可以同外界交换能量。即使热库温度恒定，盒子里粒子的总动能也会涨落。由此可以预判，若每走一步就把速度调到恰好给出目标温度，平均温度或许非常漂亮，动能分布却会变得过窄。</p>
+<h3 id="正则系综速度标度平衡及其局限">正则系综：速度标度平衡及其局限</h3>
+<p>正则系综描述与温度为 T_0 的热浴接触的体系。固定的是热浴的温度参数 T_0；体系的瞬时动能（从而由式 (8) 定义的瞬时“动能温度”）是有涨落的，正则系综中动能的相对涨落为 \sqrt{2/N_f} [4]。所以，“让动能保持恒定”并不是正则系综。</p>
+<p>速度标度平衡法。 最简单的控温办法是每隔若干步把所有速度乘以一个标度因子 \beta，把瞬时温度拉回目标值 T_0 [33]。算法如下：</p>
+<p>1. 给定粒子初始位置 \vec r_i^{(1)}； 2. 给定粒子初始速度 \vec v_i^{(1)}； 3. 用速度 Verlet 推进位置：\vec r_i^{(n+1)}=\vec r_i^{(n)}+h\vec v_i^{(n)}+\dfrac{h^2}{2m}\vec F_i^{(n)}； 4. 在新位置上计算力，推进速度：\vec v_i^{(n+1)}=\vec v_i^{(n)}+\dfrac{h}{2m}\left(\vec F_i^{(n+1)}+\vec F_i^{(n)}\right)； 5. 每隔 n_s 步（本讲义的程序取 n_s=10），计算动能与标度因子</p>
+<p>6. 将速度标度为 \beta\,\vec v_i^{(n+1)}\to\vec v_i^{(n+1)}； 7. 回到第 3 步，直到势能、温度等不再有系统变化；然后停止标度，进入采样阶段。</p>
+<p>式 (9) 中的 3N-3 与式 (8) 一致：3N 个速度分量减去总动量守恒的 3 个。标度后 \frac12\sum_imv_i^2=\frac{3N-3}{2}k_BT_0，即按式 (8) 定义的瞬时温度恰好等于 T_0。</p>
+<p>使用这种方法要清楚它的局限：</p>
+<p>它是一种确定性的平衡手段，能把体系较快地带到目标温度附近，但不能保证产生正则分布。只有在标度的那一刻动能等于目标值；两次标度之间动能和势能仍在相互转换，瞬时温度会偏离 T_0（见图 7 下图平衡阶段的锯齿状曲线）。画这种图时要避免采样与标度同步：如果每 10 步标度一次、又恰好每 10 步在标度之后记录一次，平衡阶段的温度就会显示成一条正好等于 T_0 的水平线，掩盖两次标度之间的变化。本讲义的程序因此每一步都记录。 停止标度后进入 NVE 模拟，总能量固定在停止标度那一刻的值，之后的平均温度由这个总能量决定，一般并不严格等于 T_0。NVE 模拟采样的是微正则系综，不能恢复正则系综的能量涨落。 对温度、压强、g(r) 等平均量，N 足够大时两种系综给出相同的结果（差别为 O(1/N)）；但涨落类的量（如由能量涨落计算的比热）在两种系综中的表达式不同 [34]，不能混用。 需要真正的正则采样时，应使用能产生正确正则分布的恒温方法：Andersen 恒温器 [35]（随机地把某些粒子的速度重新从 Maxwell 分布中抽取）、Langevin 动力学 [36]（加摩擦力和随机力）、Nosé–Hoover 恒温器 [37, 38] 及其改进形式 Nosé–Hoover 链 [39]（扩展相空间的确定性方法），或含随机项的速度重标度恒温器（Bussi–Donadio–Parrinello [40]，它让总动能本身按正则分布抽样）。后者与上面的确定性标度形式相似，但多了一个随机项，两者要明确区分。Berendsen 弱耦合恒温器 [41] 是确定性标度的一种平滑变形，同样不产生正确的正则涨落 [40, 42]。</p>
+<p>温度与约束。 质心静止使三维动量自由度减为 3N-3。周期性调整速度与每时每刻严格固定动能是两种动力学。后者的有限体系温度定义还涉及等动能约束 [43, 10]。本章温度均按式 (8) 计算。</p>
+<h4 id="例单原子氩ar体系">例：单原子氩（Ar）体系</h4>
+<p>先考虑 256 个粒子构成的立方周期体系，两粒子之间采用 Lennard-Jones 势</p>
+<p>约化单位：长度 \sigma，时间 (m\sigma^2/48\epsilon)^{1/2}（注意多了因子 48，这只是让力的表达式 (3) 中的系数变成 1）； 两个状态：T^=2.53、\rho^=0.636（超临界流体），和 T^=0.722、\rho^=0.83134（三相点附近的液体；LJ 体系的三相点约为 T^\approx0.69 [44]）； 周期性边界条件，最小像力约定，截断半径 r_c=2.5 和 3.6。截断半径必须满足 r_c&lt;L/2（L 见下文）：低密度状态（\rho^=0.636，L/2\approx3.69）可以取 r_c=3.6；高密度状态（\rho^=0.83134，L/2\approx3.376）不能取 3.6，在上述两个备选值中应取 r_c=2.5； 标度因子</p>
+<p>在时间单位 \tau_0=(m\sigma^2/48\epsilon)^{1/2} 下，约化速度 v^=v\tau_0/\sigma，动能</p>
+<p>由能均分（扣除 3 个总动量自由度），\sum_i24\epsilon\,v_i^{2}=\frac32(N-1)k_BT，即目标值 \sum_iv_i^{2}=\dfrac{(N-1)T^}{16}。标度因子是目标值与当前值之比的平方根，即上式。</p>
+<p>盒子边长由 L=(N/\rho^)^{1/3} 确定：N=256、\rho^=0.83134 时 L=6.75；\rho^=0.636 时 L\approx7.38。</p>
+<p>液体的数值实验（lj_md.py）：108 个粒子（3\times3\times3 个 fcc 晶胞），\rho^=0.8442（L\approx5.04，L/2\approx2.52&gt;r_c），目标温度 T_0^=0.722，时间单位 \sqrt{m\sigma^2/\epsilon}，步长 0.005，r_c=2.5（势能平移）。前 1000 步为平衡阶段，每 10 步按式 (9) 做一次速度标度；之后 3000 步为微正则（NVE）生产阶段。每一步都记录能量和温度；生产阶段每 20 步统计一次 g(r) 和速度分布（共 150 个样本）。</p>
+<p>结果（随机种子为 1，NVE 阶段 3000 步）：</p>
+<p>能量守恒：每个粒子总能量的标准差为 2.2\times10^{-4}\epsilon，首末差 3\times10^{-4}\epsilon，与涨落同一量级，看不出系统漂移。 温度：瞬时温度的均值 \langle T^\rangle=0.718。瞬时温度的标准差为 0.037，这描述的是单个时刻温度的分散程度，不是均值的不确定度。相邻时刻的温度高度相关，不能用 0.037/\sqrt{3000} 估计均值的误差；用块平均法 [45]（把 3000 步分成 10 块，用块平均值的分散估计误差）得到均值的统计误差约 0.003。 平衡的判断：把生产阶段等分成三段，平均温度分别为 0.721、0.722、0.711，平均势能分别为 -5.214、-5.215、-5.199，在这一观测时段内未见持续的单向漂移。结合图 8 的液体结构，可以初步判断已进入稳态。要排除慢弛豫，可延长平衡阶段并从不同初始构型复算。 平均温度与目标值：\langle T^\rangle 与目标值 0.722 的差别不能解释为“体系仍在弛豫”。停止标度后总能量就固定了，NVE 阶段的平均温度由这个总能量决定。改变随机数种子（依次取 1 至 5），\langle T^\rangle 分别为 0.718、0.691、0.726、0.706、0.749，彼此的差别（约 0.02）远大于每次的统计误差（约 0.003），原因正是停止标度时的总能量各不相同。要更准确地得到目标温度，可以延长平衡阶段、在停止前按一段时间内的平均温度（而不是瞬时温度）调整一次总能量，或者直接使用正则恒温器。 温度涨落：瞬时温度的相对涨落约 5%，小于正则系综中动能的相对涨落 \sqrt{2/(3N-3)}\approx8\%：微正则系综中总能量固定，动能的涨落受到抑制 [34]。 势能：\langle U\rangle/N=-5.209\pm0.005\,\epsilon（截断并平移后的势能，误差为块平均估计）。</p>
+<p>注：以上数字来自一条轨迹，运行环境为 Python 3.10、NumPy 2.2，随机种子为 1。MD 轨迹是混沌的 [4]：换一台机器或换一个 NumPy 版本，浮点运算顺序的微小差别都会在一千步左右之后使轨迹明显分开，所以逐点的数值不一定能完全复现，在比较平均量前还应检查各次运行的生产段总能量是否一致。比较不同参数（如步长）时，应固定种子，最好对多个种子取平均。</p>
+<p>数值实验 从单步受力到液体结构</p>
+<p>对每一对粒子，先按最小像确定相对位移，再求截断半径内的力。同一对相互作用给两个粒子等大反向的冲量，因此总内力应在舍入精度内为零。速度先按旧力推进半步，用半步速度更新位置，再按新力推进另半步。计算均方位移时要保留未折回盒内的坐标。</p>
+<p>取 108 个粒子和随机种子 1。一次独立运行在 3000 步生产段得到平均温度 0.721\pm0.003，每粒子总能量的峰峰值约 0.00145\,\epsilon，g(r) 第一峰约在 1.10\sigma。与图 7 的轨迹比较时，应分别检查波动幅度与是否出现持续漂移。峰峰值本身不能测出漂移速率。</p>
+<p>配套程序 · lj_md.py</p>
+<p>本节要点 NVE：速度 Verlet + 检查总能量守恒。确定性的速度标度只是平衡手段；真正的正则（NVT）采样要用 Andersen、Langevin、Nosé–Hoover 或含随机项的速度重标度等恒温器。 模拟的典型流程：fcc 晶格起步 → 速度标度平衡（晶格熔化）→ NVE 采样；NVE 阶段的平均温度由总能量决定。 报告统计结果时区分均值、瞬时值的涨落和均值的统计误差（块平均）。 液体的 g(r) 有明显的近邻峰而无长程序；速度分布满足 Maxwell 分布。</p>
+<p>把图 7 和图 8 放在一起看。前者告诉我们体系何时不再有明显的升温或降温趋势，后者把邻居出现的距离分辨了出来。读径向分布函数时，先挑定一个中心原子，再想象把一层很薄的球壳从内向外移动。球壳越大，容积也越大，所以必须用同密度下均匀分布所预期的粒子数来比较。这样才能把第一峰理解为近邻聚集，而不会把纯粹的几何效应误认为结构。</p>
+<h3 id="练习-2">练习</h3>
+<p>7. 把 lj_md.py 中的目标温度改为 T^=2.0，g(r) 的第一峰会变高还是变低？为什么？ 8. 由图 7 估计：从 fcc 晶格开始，大约多少步后势能稳定下来？这在物理时间上（对氩）大约是多少皮秒？</p>
+<p>7. 变低变宽。温度升高时粒子热运动更剧烈，局部结构更无序，近邻壳层的位置分布更宽。 8. 约 50 步后势能就从晶格的 -6.3 升到 -5.2 附近，之后不再有明显的系统变化。步长 0.005 个时间单位，对氩约 0.005\times2.15\,\mathrm{ps}\approx0.011\,\mathrm{ps}，50 步约 0.5 ps。注意这只是对初始暂态的粗略估计：势能稳定本身并不能证明晶格已经熔化、体系已经热化。还应检查 g(r)（液体没有长程序）、均方位移（液体中随时间线性增长，固体中趋于常数）以及分段平均是否一致。</p>
+<h2 id="量子分子动力学模拟">量子分子动力学模拟</h2>
+<p>为什么需要量子 MD？ 经典 MD 的精度取决于经验势函数。对化学反应、键的断裂与形成、金属和半导体等问题，很难找到可靠的经验势。量子分子动力学（从头计算 MD，ab initio MD；第一性原理计算，first-principles calculation）不用经验势，而是在每一步由量子力学（通常是密度泛函理论）直接计算原子受力。Car &amp; Parrinello（1985）提出的方法 [46] 使这类计算变得可行，现已广泛应用于凝聚态、大分子和生物体系；系统的介绍见 [47]。</p>
+<p>我们需要处理多电子的薛定谔方程：</p>
+<p>\vec r、\vec R 分别表示所有电子和原子核的坐标。哈密顿量包括电子动能、原子核动能、核–核相互作用、电子–电子相互作用和电子–核相互作用：</p>
+<p>式 (10) 采用 Gauss 单位制，库仑能写作 e^2/r；换成 SI 单位制时把 e^2 换成 e^2/(4\pi\varepsilon_0)。下文统一采用 Gauss 单位制。</p>
+<p>由于 m_e\ll M_n，电子运动远快于原子核。从式 (10) 走到“原子按牛顿方程运动”，要用到两步不同的近似：</p>
+<p>1. 玻恩–奥本海默近似（[48]，详见《密度泛函理论》）：在电子看来原子核几乎不动，电子在每个核构型 \{\vec R\} 下处于（瞬时）基态，核在一个势能面上运动：</p>
+<p>其中 E_{\mathrm{el},0} 是固定核位置时电子哈密顿量（式 (10) 去掉核动能和核–核排斥两项）的基态能量。核受力来自总势能面 E_{\mathrm{BO}}，不能漏掉核–核排斥 E_{\mathrm{NN}}。这一步只是把电子与核的运动分离，核的运动仍由一个量子力学的方程描述。 2. 原子核的经典近似：原子核较重，在许多问题中可以把它们当作经典粒子（轻原子的隧穿、零点振动等量子效应除外）：</p>
+<p>力中的电子部分可以用 Hellmann–Feynman 定理 [49, 50] 计算（基组随原子移动时，还要加上 Pulay 修正 [51]）。</p>
+<p>两步合起来，就是玻恩–奥本海默分子动力学（BOMD）[47]。</p>
+<p>但电子数目极多（宏观样品中可达 10^{23} 以上），直接解多电子薛定谔方程不可能 \to 密度泛函理论（DFT）。</p>
+<h3 id="密度泛函理论简介">密度泛函理论简介</h3>
+<p>Hohenberg &amp; Kohn（1964）[52]，Kohn &amp; Sham（1965，沈吕九）[53]：</p>
+<p>全同费米子体系的基态能量和外势由粒子数密度 \rho(\vec r) 唯一决定； 能量泛函 E[\rho] 在粒子数不变的条件下，在正确的基态密度处取最小值，并等于基态能量。</p>
+<p>构造</p>
+<p>外势能：E_{\mathrm{ext}}[\rho]=\displaystyle\int U_{\mathrm{ext}}(\vec r)\rho(\vec r)\,\mathrm d\vec r； Hartree 能（电子之间的经典静电能，Gauss 单位制）：E_H[\rho]=\dfrac{e^2}{2}\displaystyle\iint\frac{\rho(\vec r)\rho(\vec r&#x27;)}{|\vec r-\vec r&#x27;|}\,\mathrm d\vec r\,\mathrm d\vec r&#x27;； E_K：（无相互作用电子的）动能； E_{xc}：其余所有贡献，称为交换关联能（exchange-correlation energy）。</p>
+<p>用单电子波函数 \psi_i 表示密度和动能：</p>
+<p>约束条件是各单电子波函数正交归一：</p>
+<p>总粒子数守恒 \displaystyle\int\rho\,\mathrm d\vec r=N_e 只是其中 i=j 的那些条件之和，不能代替全部约束。对每一个约束引入拉格朗日乘子 \Lambda_{ij}，构造</p>
+<p>其中 \hat h=-\dfrac{\hbar^2}{2m}\nabla^2+V_E(\vec r)（V_E 见下式）来自 \delta E/\delta\psi_i^\dagger。用 \psi_j^\dagger 与 \hat h\psi_i=\sum_k\Lambda_{ik}\psi_k 作内积，得 \Lambda_{ij}=\langle\psi_j|\hat h|\psi_i\rangle，所以 \Lambda 是厄米矩阵。密度 \rho 和总能量在占据轨道的幺正变换 \psi_i\to\sum_jU_{ji}\psi_j 下不变，因此可以选一个幺正变换把 \Lambda 对角化，\Lambda_{ij}=\varepsilon_i\delta_{ij}，得到 Kohn–Sham 方程（单电子方程）[53, 54]：</p>
+<p>V_{xc} 的精确形式未知，最简单的近似是局部密度近似（LDA）：假设每一点的 V_{xc} 等于同样密度的均匀电子气的值，常用的参数化来自均匀电子气的量子蒙特卡罗结果 [55, 56]。由于 V_H 和 V_{xc} 依赖于 \rho，而 \rho 又由方程的解决定，所以要迭代求解（自洽）：</p>
+<p>这一部分在《密度泛函理论》一章中有完整的推导，也可参阅 [54]。</p>
+<p>这里可以把原子核想成在一张能量曲面上移动。核的位置一变，电子的基态也随之改变。若每挪一步都把电子基态重新求到很高精度，计算的大部分时间就会花在反复求电子结构上。接下来的方法让电子轨道也随核运动一起更新。阅读时要分清原子核的真实质量和为推进电子轨道而引入的虚拟质量。</p>
+<h3 id="carparrinello-模拟方法">Car–Parrinello 模拟方法</h3>
+<p>难点：按玻恩–奥本海默分子动力学，原子每走一步都要把 Kohn–Sham 方程迭代到自洽，计算量很大。</p>
+<p>Car–Parrinello 的思路：不在每一步都精确求解电子基态，而是把电子波函数 \psi_i 也当作“动力学变量”，让它们和原子核一起按假想的牛顿方程演化。只要电子的假想运动足够快，波函数就会始终“跟随”在瞬时基态附近。</p>
+<p>类比：松弛法。 回忆《偏微分方程》一章中求解静电问题的松弛法：泛函</p>
+<p>对 \psi 变分，极值条件是一维泊松方程</p>
+<p>取网格间距为 h，定义</p>
+<p>它是 h^2\dfrac{\mathrm d}{\mathrm dx}\left(\varepsilon\dfrac{\mathrm d\psi}{\mathrm dx}\right) 的二阶差分近似，所以离散后的极值条件是</p>
+<p>注意电荷 \rho_i 是源项，与 \psi 相加，而不是乘在 \psi_i 上的系数。记 A=-H/h^2（对称正定矩阵），方程写成 A\psi=\rho，它正是离散泛函 U(\psi)\propto\frac12\psi^{\mathrm T}A\psi-\rho^{\mathrm T}\psi 的极小条件，且 \rho-A\psi\propto-\partial U/\partial\psi。松弛迭代</p>
+<p>可以看成“假想时间” s 中一阶演化方程（梯度流）\mathrm d\psi/\mathrm ds=\rho-A\psi 的显式 Euler 离散：迭代步数 k 相当于时间，\Delta s 相当于时间步长，体系沿着泛函下降最快的方向逐步“流向”极小点。迭代收敛要求 0&lt;\Delta s&lt;2/\lambda_{\max}(A)。对均匀的 \varepsilon，\lambda_{\max}(A)&lt;4\varepsilon/h^2，所以 0&lt;\Delta s\le h^2/(2\varepsilon) 都收敛；取 \Delta s=h^2/(2\varepsilon) 就是 Jacobi 迭代 \psi_i^{(k+1)}=\frac12\left(\psi_{i+1}^{(k)}+\psi_{i-1}^{(k)}+h^2\rho_i/\varepsilon\right)。</p>
+<p>用零初值检查源项。 令 \psi^{(0)}=0，第一步应得到 \psi^{(1)}=\Delta s\,\rho。若非零电荷密度仍给出零解，就应检查是否误将源项写成了与 \psi 相乘的项。</p>
+<p>Car–Parrinello 方法把这种一阶的松弛换成二阶的（牛顿型）假想动力学 [46, 57]。为了确定方程中的系数，最好从一个扩展拉格朗日量出发 [46, 47]：</p>
+<p>其中 E_{\mathrm{KS}} 是 Kohn–Sham 能量泛函加上核–核排斥能 E_{\mathrm{NN}}（与上一节的 \Omega 比较：把 E_{\mathrm{NN}} 也计入能量后，\mathcal L_{\mathrm{CP}} 就是“假想动能 + 核动能 -\,\Omega”）；当电子处于基态时，它就等于 E_{\mathrm{BO}}(\{\vec R\})。把 \psi_i 与 \psi_i^\dagger 当作独立变量，写出欧拉–拉格朗日方程，得到</p>
+<p>其中 \mu 是电子的“假想质量”（可调参数，量纲为 质量 × 长度²），\psi_i 为单电子波函数，\vec R_n 为离子的坐标，\Lambda_{ij} 是保证 \psi_i 在整个演化过程中保持正交归一的拉格朗日乘子（实际计算中每一步用 SHAKE/RATTLE 类的约束算法 [58, 59] 求出）。</p>
+<p>轨道变分的约定。 方程中的系数取决于约定：假想动能是否带 \frac12、把轨道当作实函数还是复函数、对 \psi_i 还是对 \psi_i^\dagger 求变分。例如对实轨道取假想动能 \mu\int\dot\psi_i^2\,\mathrm d\vec r 并对 \psi_i 求变分，由于 \delta E/\delta\psi_i=2\hat h\psi_i，就得到 \mu\ddot\psi_i=-\frac12\delta E/\delta\psi_i+\cdots。不同约定只相当于重新定义 \mu 和 \Lambda_{ij}，不影响物理，所以不同文献（如 [46, 47]）的写法略有差别。这里按上面的拉格朗日量统一约定。</p>
+<p>这个动力学的守恒量是</p>
+<p>其中包含电子的假想动能。物理上的核能量（核动能 +\,E_{\mathrm{BO}}）只有在电子假想动能很小且基本不变时才近似守恒 [60]。</p>
+<p>与一阶的松弛不同，二阶的假想动力学没有耗散，不会自动下降到基态：电子波函数会围绕极小点振荡，而不是收敛到极小点。CP 方法能够工作，依赖以下条件：</p>
+<p>从基态出发：模拟开始前，先在初始核构型下把电子优化到 Kohn–Sham 基态（例如用加阻尼的 CP 动力学或其它最小化方法 [57]），并取 \dot\psi_i=0； 电子保持“冷”：电子的假想动能远小于核动能，波函数只在瞬时基态附近做小振动； 频率分离（绝热分离）：电子假想运动的最低频率 \omega_e^{\min}\sim\sqrt{E_{\mathrm{gap}}/\mu}（E_{\mathrm{gap}} 为占据态与未占据态之间的能隙）远高于核运动的最高频率，两者的频谱不重叠，电子与核之间几乎不交换能量，电子就能绝热地跟随核运动 [60]。对能隙很小或为零的体系（如金属），这一条件难以满足，需要给电子加恒温器等额外处理 [61]； \mu 越小，频率分离越好，但电子运动越快，时间步长也必须越小（\Delta t\propto\sqrt\mu），计算量增大；实践中要折中选取。</p>
+<p>优点：在一个统一的动力学框架中同时处理电子和离子的自由度，避免了每一步的完整自洽迭代。</p>
+<p>本节要点 量子 MD（BOMD）= 玻恩–奥本海默近似 + 原子核的经典近似：核在势能面 E_{\mathrm{BO}}=E_{\mathrm{el},0}+E_{\mathrm{NN}} 上按牛顿方程运动，电子部分用 DFT 计算。 Kohn–Sham 方程把多电子问题化为自洽的单电子问题：轨道正交归一约束引入厄米的乘子矩阵 \Lambda_{ij}，经幺正变换对角化后得到本征方程；V_{xc} 需要近似（如 LDA）。 Car–Parrinello：从扩展拉格朗日量出发，把波函数也当作动力学变量（假想质量 \mu），与原子核一起演化；守恒量包含电子假想动能；需要从基态出发、电子保持“冷”且与核运动频率分离。</p>
+<h3 id="练习-3">练习</h3>
+<p>9. 在 Car–Parrinello 方程 (12) 中，若令 \mu\to0 会出现什么问题？若 \mu 太大呢？ 10. 经典 MD 中，计算量主要花在哪一步？量子 MD 中呢？</p>
+<p>9. \mu\to0 时电子的假想运动频率 \propto\mu^{-1/2} 趋于无穷，为了分辨它，时间步长必须趋于零。\mu 太大时，电子运动与离子运动的频率可能接近，两者之间发生能量交换，电子会偏离基态而“变热”，原子受力不再准确（绝热性被破坏）。 10. 经典 MD：计算粒子间的相互作用力（O(N^2)，用邻居表可降为 O(N)）。量子 MD：求解电子结构（Kohn–Sham 方程，常规方法的计算量 \propto N_e^3，N_e 为电子数），比经典 MD 贵几个数量级，所以量子 MD 通常只能模拟几百个原子、几十皮秒。</p>
+<h2 id="附量子力学基础">附：量子力学基础</h2>
+<p>参考：张永德，《量子力学》[62]。</p>
+<h3 id="实验基础">实验基础</h3>
+<p>光的粒子性实验：黑体辐射、光电效应、Compton 散射。</p>
+<p>Planck 公式（能量量子化）[63]，单位体积内频率在 \nu\sim\nu+\mathrm d\nu 之间的辐射能量：</p>
+<p>光电效应（爱因斯坦 [64]）：照射在金属表面的光像是一束微粒（光子）的集合，\Phi_0 为逸出功，\frac12mv_{\max}^2 为逸出光电子的最大动能，</p>
+<p>Compton 散射 [65]：散射光的能量随角度的分布符合微粒碰撞的能量守恒和动量守恒，</p>
+<p>粒子的波动性实验：电子双缝干涉实验 [66]；电子在晶体表面的衍射 [67] 以及中子在晶体上的衍射 \to 微观粒子的波动性质。</p>
+<p>de Broglie 关系与波粒二象性 [68]：</p>
+<p>量子力学的基本图像：所有微观粒子都具有波粒二象性。</p>
+<h3 id="量子力学的基本公设">量子力学的基本公设</h3>
+<p>1. 波函数公设：微观粒子的状态由波函数 \psi(\vec r,t) 完全描述，|\psi(\vec r,t)|^2 为概率密度。t 时刻在体积元 \mathrm d\vec r 中找到粒子的概率为 \mathrm dP=\psi^\psi\,\mathrm d\vec r。波函数满足线性叠加原理，全体波函数组成 Hilbert 空间。 2. 算符公设：每个可观测量 \Omega 对应一个线性 Hermite 算符 \hat\Omega。 3. 测量公设：对处于 \psi(\vec r) 的粒子测量 \Omega，单次测量使状态随机坍缩到 \hat\Omega 的某个本征态，测得值为相应本征值；对大量全同系统测量，平均值为</p>
+<p>4. 动力学演化公设（Schrödinger 方程）：</p>
+<p>5. 全同性原理公设：全同粒子不可区分，交换两个粒子，玻色子的波函数不变，费米子的波函数变号（这导致 Pauli 不相容原理，见《密度泛函理论》中的 Slater 行列式）。</p>
+<h2 id="自测与拓展">自测与拓展</h2>
+<p>1. 若恰在远日点检查能量，为何会低估积分误差？同时给出一个周期内的最大能量误差、末点位置误差和近心点转角。 2. 固定模拟时长，将步长减半。比较两条轨迹的平均温度、能量波动及径向分布函数第一峰的位置，说明哪些量适合跨轨迹比较。 3. 用展开坐标计算均方位移。若误用折回盒内的坐标，长时间结果会出现什么假象？用盒长给出位移上限。</p>
+<h2 id="附录-配套程序">附录 配套程序</h2>
+<p>下表链接到独立的 Python 文件。保留解压后的目录结构，运行时可另选空目录保存数据，避免同名结果互相覆盖。</p>
+<p>前三个程序位于本章程序目录，只依赖 NumPy [69]。</p>
+<p>| 文件 | 内容 | 对应正文 | |---|---|---| | halley_verlet.py | 速度 Verlet 计算彗星轨道 | 图 5 | | integrator_compare.py | Euler、速度 Verlet、RK4 的能量误差和位置误差（与精确开普勒解比较） | 图 6，练习 6 | | lj_md.py | 三维 LJ 液体 MD：fcc 初始化、周期性边界、速度 Verlet、速度标度、g(r)、均方位移、块平均误差；可调参数包括随机数种子 | 图 7、图 8，练习 5、7、8 | | verlet_precession.py | 偏心率矢量、拱线转角与步长检验，绘图需要 Matplotlib | 图 6A | 运行说明与实验索引 · 综合实验与绘图程序 调用各章的计算模块，需要 NumPy、SciPy 和 Matplotlib。直接运行会依次复算各章的代表性结果，并将配图写入课程图片目录。</p>
+<h2 id="参考文献">参考文献</h2>
+<h3 id="延伸阅读建议">延伸阅读建议</h3>
+<p>入门与本讲义的主要来源：[1, 2]； 分子模拟的方法与实践：[3, 4]；统计力学基础与恒温方法：[9]； 积分算法与长时间行为：[12, 24, 25]； 液体结构：[31]；第一性原理分子动力学与电子结构：[47, 54]。</p>
+<h3 id="文献列表">文献列表</h3>
+<p>按在正文中首次出现的顺序编号。</p>
+<p>[1] 顾昌鑫（主编），朱允伦，丁培柱．《计算物理学》．上海：复旦大学出版社，2010．</p>
+<p>[2] T. Pang, An Introduction to Computational Physics, 2nd ed. (Cambridge University Press, Cambridge, 2006).</p>
+<p>[3] D. Frenkel and B. Smit, Understanding Molecular Simulation: From Algorithms to Applications, 2nd ed. (Academic Press, San Diego, 2002); 3rd ed. (Academic Press, 2023).</p>
+<p>[4] M. P. Allen and D. J. Tildesley, Computer Simulation of Liquids, 2nd ed. (Oxford University Press, Oxford, 2017).</p>
+<p>[5] N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller, and E. Teller, “Equation of state calculations by fast computing machines,” J. Chem. Phys. 21, 1087 (1953).</p>
+<p>[6] A. B. Bortz, M. H. Kalos, and J. L. Lebowitz, “A new algorithm for Monte Carlo simulation of Ising spin systems,” J. Comput. Phys. 17, 10 (1975).</p>
+<p>[7] B. J. Alder and T. E. Wainwright, “Phase transition for a hard sphere system,” J. Chem. Phys. 27, 1208 (1957).</p>
+<p>[8] A. Rahman, “Correlations in the motion of atoms in liquid argon,” Phys. Rev. 136, A405 (1964).</p>
+<p>[9] M. E. Tuckerman, Statistical Mechanics: Theory and Molecular Simulation (Oxford University Press, Oxford, 2010).</p>
+<p>[10] D. J. Evans and G. P. Morriss, Statistical Mechanics of Nonequilibrium Liquids, 2nd ed. (Cambridge University Press, Cambridge, 2008)；网络版（ANU E Press）第 5.2 节：</p>
+<p>[11] H. Goldstein, C. Poole, and J. Safko, Classical Mechanics, 3rd ed. (Addison-Wesley, San Francisco, 2002).</p>
+<p>[12] B. Leimkuhler and S. Reich, Simulating Hamiltonian Dynamics (Cambridge University Press, Cambridge, 2004).</p>
+<p>[13] J. E. Jones, “On the determination of molecular fields. I, II,” Proc. R. Soc. Lond. A 106, 441; 463 (1924)；J. E. Lennard-Jones, “Cohesion,” Proc. Phys. Soc. 43, 461 (1931).</p>
+<p>[14] F. London, “The general theory of molecular forces,” Trans. Faraday Soc. 33, 8 (1937).</p>
+<p>[15] X. Wang, S. Ramírez-Hinestrosa, J. Dobnikar, and D. Frenkel, “The Lennard-Jones potential: when (not) to use it,” Phys. Chem. Chem. Phys. 22, 10624 (2020).</p>
+<p>[16] S. Toxvaerd and J. C. Dyre, “Communication: Shifted forces in molecular dynamics,” J. Chem. Phys. 134, 081102 (2011).</p>
+<p>[17] LAMMPS Documentation, “pair_style lj/smooth/linear command,” （2026 年 10 月访问）.</p>
+<p>[18] B. Smit, “Phase diagrams of Lennard-Jones fluids,” J. Chem. Phys. 96, 8639 (1992).</p>
+<p>[19] P. M. Morse, “Diatomic molecules according to the wave mechanics. II. Vibrational levels,” Phys. Rev. 34, 57 (1929).</p>
+<p>[20] T. Kihara, “Virial coefficients and models of molecules in gases,” Rev. Mod. Phys. 25, 831 (1953).</p>
+<p>[21] M. S. Daw and M. I. Baskes, “Embedded-atom method: Derivation and application to impurities, surfaces, and other defects in metals,” Phys. Rev. B 29, 6443 (1984).</p>
+<p>[22] R. W. Hockney and J. W. Eastwood, Computer Simulation Using Particles (Adam Hilger, Bristol, 1988).</p>
+<p>[23] L. Verlet, “Computer ‘experiments’ on classical fluids. I. Thermodynamical properties of Lennard-Jones molecules,” Phys. Rev. 159, 98 (1967).</p>
+<p>[24] E. Hairer, C. Lubich, and G. Wanner, “Geometric numerical integration illustrated by the Störmer–Verlet method,” Acta Numerica 12, 399 (2003).</p>
+<p>[25] E. Hairer, C. Lubich, and G. Wanner, Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations, 2nd ed. (Springer, Berlin, 2006).</p>
+<p>[26] W. C. Swope, H. C. Andersen, P. H. Berens, and K. R. Wilson, “A computer simulation method for the calculation of equilibrium constants for the formation of physical clusters of molecules: Application to small water clusters,” J. Chem. Phys. 76, 637 (1982).</p>
+<p>[27] G. Benettin and A. Giorgilli, “On the Hamiltonian interpolation of near-to-the-identity symplectic mappings with application to symplectic integration algorithms,” J. Stat. Phys. 74, 1117 (1994).</p>
+<p>[28] E. Hairer and C. Lubich, “The life-span of backward error analysis for numerical integrators,” Numer. Math. 76, 441 (1997).</p>
+<p>[29] L. Gauckler, E. Hairer, and C. Lubich, “Dynamics, numerical analysis, and some geometry,” Proceedings of the International Congress of Mathematicians (ICM 2018)；预印本 arXiv:1710.03946.</p>
+<p>[30] NASA Space Science Data Coordinated Archive, “Comet Fact Sheet,” ；NASA Science, “1P/Halley,” （2026 年 10 月访问）.</p>
+<p>[31] J.-P. Hansen and I. R. McDonald, Theory of Simple Liquids, 4th ed. (Academic Press, Oxford, 2013).</p>
+<p>[32] A. Einstein, “Über die von der molekularkinetischen Theorie der Wärme geforderte Bewegung von in ruhenden Flüssigkeiten suspendierten Teilchen,” Ann. Phys. (4) 17, 549 (1905).</p>
+<p>[33] L. V. Woodcock, “Isothermal molecular dynamics calculations for liquid salts,” Chem. Phys. Lett. 10, 257 (1971).</p>
+<p>[34] J. L. Lebowitz, J. K. Percus, and L. Verlet, “Ensemble dependence of fluctuations with application to machine computations,” Phys. Rev. 153, 250 (1967).</p>
+<p>[35] H. C. Andersen, “Molecular dynamics simulations at constant pressure and/or temperature,” J. Chem. Phys. 72, 2384 (1980).</p>
+<p>[36] T. Schneider and E. Stoll, “Molecular-dynamics study of a three-dimensional one-component model for distortive phase transitions,” Phys. Rev. B 17, 1302 (1978).</p>
+<p>[37] S. Nosé, “A unified formulation of the constant temperature molecular dynamics methods,” J. Chem. Phys. 81, 511 (1984).</p>
+<p>[38] W. G. Hoover, “Canonical dynamics: Equilibrium phase-space distributions,” Phys. Rev. A 31, 1695 (1985).</p>
+<p>[39] G. J. Martyna, M. L. Klein, and M. Tuckerman, “Nosé–Hoover chains: The canonical ensemble via continuous dynamics,” J. Chem. Phys. 97, 2635 (1992).</p>
+<p>[40] G. Bussi, D. Donadio, and M. Parrinello, “Canonical sampling through velocity rescaling,” J. Chem. Phys. 126, 014101 (2007).</p>
+<p>[41] H. J. C. Berendsen, J. P. M. Postma, W. F. van Gunsteren, A. DiNola, and J. R. Haak, “Molecular dynamics with coupling to an external bath,” J. Chem. Phys. 81, 3684 (1984).</p>
+<p>[42] GROMACS Reference Manual, “Molecular dynamics”（温度耦合部分）, （2026 年 10 月访问）.</p>
+<p>[43] D. J. Evans, W. G. Hoover, B. H. Failor, B. Moran, and A. J. C. Ladd, “Nonequilibrium molecular dynamics via Gauss’s principle of least constraint,” Phys. Rev. A 28, 1016 (1983).</p>
+<p>[44] E. A. Mastny and J. J. de Pablo, “Melting line of the Lennard-Jones system, infinite size, and full potential,” J. Chem. Phys. 127, 104504 (2007).</p>
+<p>[45] H. Flyvbjerg and H. G. Petersen, “Error estimates on averages of correlated data,” J. Chem. Phys. 91, 461 (1989).</p>
+<p>[46] R. Car and M. Parrinello, “Unified approach for molecular dynamics and density-functional theory,” Phys. Rev. Lett. 55, 2471 (1985).</p>
+<p>[47] D. Marx and J. Hutter, Ab Initio Molecular Dynamics: Basic Theory and Advanced Methods (Cambridge University Press, Cambridge, 2009).</p>
+<p>[48] M. Born and R. Oppenheimer, “Zur Quantentheorie der Molekeln,” Ann. Phys. (4) 84, 457 (1927).</p>
+<p>[49] H. Hellmann, Einführung in die Quantenchemie (Deuticke, Leipzig, 1937).</p>
+<p>[50] R. P. Feynman, “Forces in molecules,” Phys. Rev. 56, 340 (1939).</p>
+<p>[51] P. Pulay, “Ab initio calculation of force constants and equilibrium geometries in polyatomic molecules. I. Theory,” Mol. Phys. 17, 197 (1969).</p>
+<p>[52] P. Hohenberg and W. Kohn, “Inhomogeneous electron gas,” Phys. Rev. 136, B864 (1964).</p>
+<p>[53] W. Kohn and L. J. Sham, “Self-consistent equations including exchange and correlation effects,” Phys. Rev. 140, A1133 (1965).</p>
+<p>[54] R. M. Martin, Electronic Structure: Basic Theory and Practical Methods (Cambridge University Press, Cambridge, 2004); 2nd ed. 2020.</p>
+<p>[55] D. M. Ceperley and B. J. Alder, “Ground state of the electron gas by a stochastic method,” Phys. Rev. Lett. 45, 566 (1980).</p>
+<p>[56] J. P. Perdew and A. Zunger, “Self-interaction correction to density-functional approximations for many-electron systems,” Phys. Rev. B 23, 5048 (1981).</p>
+<p>[57] M. C. Payne, M. P. Teter, D. C. Allan, T. A. Arias, and J. D. Joannopoulos, “Iterative minimization techniques for ab initio total-energy calculations: molecular dynamics and conjugate gradients,” Rev. Mod. Phys. 64, 1045 (1992).</p>
+<p>[58] J.-P. Ryckaert, G. Ciccotti, and H. J. C. Berendsen, “Numerical integration of the cartesian equations of motion of a system with constraints: molecular dynamics of n-alkanes,” J. Comput. Phys. 23, 327 (1977).</p>
+<p>[59] H. C. Andersen, “Rattle: A ‘velocity’ version of the Shake algorithm for molecular dynamics calculations,” J. Comput. Phys. 52, 24 (1983).</p>
+<p>[60] G. Pastore, E. Smargiassi, and F. Buda, “Theory of ab initio molecular-dynamics calculations,” Phys. Rev. A 44, 6334 (1991).</p>
+<p>[61] P. E. Blöchl and M. Parrinello, “Adiabaticity in first-principles molecular dynamics,” Phys. Rev. B 45, 9413 (1992).</p>
+<p>[62] 张永德．《量子力学》（第四版）．北京：科学出版社，2017．</p>
+<p>[63] M. Planck, “Über das Gesetz der Energieverteilung im Normalspectrum,” Ann. Phys. (4) 4, 553 (1901).</p>
+<p>[64] A. Einstein, “Über einen die Erzeugung und Verwandlung des Lichtes betreffenden heuristischen Gesichtspunkt,” Ann. Phys. (4) 17, 132 (1905).</p>
+<p>[65] A. H. Compton, “A quantum theory of the scattering of X-rays by light elements,” Phys. Rev. 21, 483 (1923).</p>
+<p>[66] A. Tonomura, J. Endo, T. Matsuda, T. Kawasaki, and H. Ezawa, “Demonstration of single-electron buildup of an interference pattern,” Am. J. Phys. 57, 117 (1989).</p>
+<p>[67] C. Davisson and L. H. Germer, “Diffraction of electrons by a crystal of nickel,” Phys. Rev. 30, 705 (1927).</p>
+<p>[68] L. de Broglie, “Recherches sur la théorie des quanta,” Ann. Phys. (Paris) (10) 3, 22 (1925).</p>
+<p>[69] C. R. Harris et al., “Array programming with NumPy,” Nature 585, 357 (2020).</p>
+<p>下载全套实验程序与数据（ZIP）</p></article><aside id="outline" class="outline" aria-label="本页目录" hidden><p class="eyebrow">本页目录</p><nav id="toc" aria-label="章节导航"></nav></aside></div>
+      <nav id="pager" class="pager" aria-label="上一篇与下一篇" hidden></nav>
+    </section>
+    <noscript><p>在线阅读需要启用 JavaScript。你也可以<a href="https://github.com/phyytang/phyytang.github.io/tree/main/materials">在 GitHub 上查看讲义</a>。</p></noscript>
+  </main>
+  <button id="to-top" class="to-top" type="button" hidden aria-label="回到顶部">↑</button>
+  <footer class="site-footer wrap">
+    <div class="footer-meta"><span>© Yong Tang · 讲义采用 <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 许可（第三方素材除外）</span><a href="../../../teaching/?note=materials/copyright.md">版权与使用说明</a></div>
+  </footer>
+</body>
+</html>

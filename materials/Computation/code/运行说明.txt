@@ -1,0 +1,36 @@
+计算物理实验程序
+
+请保留 code、figures 和六篇讲义的相对位置。阅读讲义不需要安装 Python。
+在课程根目录打开终端，使用同一个 Python 环境安装依赖并运行。
+
+基础环境
+    python3 -m pip install "numpy>=2" scipy matplotlib
+    python3 code/lecture_experiments.py
+
+第二条命令打印数值检查结果，在 figures/experiments 中重绘八张图。
+若只做一个实验，在脚本名后加主题，例如 python3 code/lecture_experiments.py heat 。
+
+主题          对应讲义                          检查量
+kernel        偏微分方程图 8                    卷积与差分解之差
+modes         有限差分法的热传导失稳            第九模相邻系数的比
+advection     有限差分法图 12                   极值与守恒量
+elements      有限元方法图 4                    节点、中点和全域误差
+heat          有限元方法图 11                   集中质量与中心差分的节点差
+liquid        分子动力学图 7 和图 8             温度、能量波动和第一峰
+sampling      量子蒙特卡洛模拟图 5、6、9        氢原子零方差检验与分块图
+helium        密度泛函理论图 5                  电子数、密度残差和总能量
+
+其他常用实验
+    python3 code/md/verlet_precession.py
+    python3 code/dft/he_atom_scf.py check
+
+第一条命令比较两个步长并重绘分子动力学图 6A。第二条检查氦原子的网格与盒子误差。
+综合实验中，氢原子两组参数直接抽样，分块曲线和整条能量曲线用 figures/qmc 中随附的统计数据绘制。
+若要重新做长时间抽样，可在新的工作目录内分别运行 code/qmc 中的 ising_metropolis.py、vmc_atoms.py 和 dmc_harmonic.py。
+其余各章脚本也可分别运行。部分脚本在当前工作目录生成同名数据文件，比较不同参数时请分目录保留结果。
+绘图程序会更新对应的图片，如需保留自定义版本，请在副本中运行。
+
+选做的 PySCF 实验
+    python3 -m pip install pyscf
+仅分子与晶体算例 molecules_lda.py、si_lattice.py 和 h2o_vibrations.py 使用 PySCF。
+请为 PySCF 选用有相应安装包的 Python 环境。基础实验和氦原子自洽场不依赖 PySCF。

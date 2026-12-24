@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="把一根弦的两端固定，捏住中间一点拉开，再松手。现在换成一根两端保持室温的金属丝，把中间一小段加热，随即撤去热源。若只拍下松手或撤去热源那一刻的照片，弦的位移曲线和金属丝的温度曲线可以画得几乎一样。再过片刻，弦会振动，温度峰却逐渐摊开。初…">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://phyytang.github.io/teaching/notes/Computation/%E5%81%8F%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="偏微分方程 · 计算物理">
+  <meta property="og:description" content="把一根弦的两端固定，捏住中间一点拉开，再松手。现在换成一根两端保持室温的金属丝，把中间一小段加热，随即撤去热源。若只拍下松手或撤去热源那一刻的照片，弦的位移曲线和金属丝的温度曲线可以画得几乎一样。再过片刻，弦会振动，温度峰却逐渐摊开。初…">
+  <meta property="og:url" content="https://phyytang.github.io/teaching/notes/Computation/%E5%81%8F%E5%BE%AE%E5%88%86%E6%96%B9%E7%A8%8B.html">
+  <meta property="og:site_name" content="phyytang · 课程与讲义">
+  <title>偏微分方程 · 计算物理 · phyytang</title>
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="../../../vendor/katex/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=2b6cc640f749">
+  <script defer src="../../../vendor/marked/lib/marked.umd.js"></script>
+  <script defer src="../../../vendor/dompurify/dist/purify.min.js"></script>
+  <script defer src="../../../vendor/katex/dist/katex.min.js"></script>
+  <script defer src="../../../assets/site.js?v=de40e58148fc"></script>
+  <script defer src="../../../assets/visits.js?v=7fd897b610da"></script>
+</head>
+<body data-root="../../../" data-note="materials/Computation/偏微分方程.md">
+  <a class="skip-link" href="#main">跳转到正文</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../../../teaching/"><span class="brand-mark" aria-hidden="true">p.</span> phyytang <span class="brand-divider">/</span> 教学</a>
+    <nav aria-label="主导航"><a href="../../../">个人主页</a><a href="../../../teaching/">课程目录</a></nav>
+  </header>
+  <main id="main" class="wrap">
+    
+    <section id="reader" aria-label="讲义阅读">
+      <div class="reader-toolbar"><a id="reader-back" href="../../../teaching/courses/computational-physics/">← 计算物理目录</a><button id="toc-toggle" class="toc-toggle" type="button" hidden aria-expanded="false" aria-controls="outline">本页目录</button></div>
+      <p id="note-meta" class="note-meta" hidden></p>
+      <p id="reader-status" role="status" hidden></p>
+      <div class="reading-layout"><article id="note" class="markdown-body" aria-label="讲义正文" data-prerendered><h1 id="偏微分方程">偏微分方程</h1>
+<p>把一根弦的两端固定，捏住中间一点拉开，再松手。现在换成一根两端保持室温的金属丝，把中间一小段加热，随即撤去热源。若只拍下松手或撤去热源那一刻的照片，弦的位移曲线和金属丝的温度曲线可以画得几乎一样。再过片刻，弦会振动，温度峰却逐渐摊开。初始图像如此相似，往后的变化为什么截然不同？</p>
+<p>读这一章时，可以随手在纸上画出这两条曲线。每遇到一个方程，就试着用它判断峰顶下一刻会怎样变。这个小问题能帮助我们理解，时间导数的阶数、空间导数的符号和边界条件各自在说什么。</p>
+<p>偏微分方程：partial differential equation（PDE）</p>
+<p>参考：本章主要参考 Courant 和 Hilbert 的《Methods of Mathematical Physics》[1; 2]、陆金甫和关治的《偏微分方程数值解法》[3]、吴崇试的《数学物理方法》[4]。正文中各处的具体出处用方括号编号标出，完整书目见文末“参考文献”。</p>
+<h2 id="导读">导读</h2>
+<h3 id="学习目标">学习目标</h3>
+<p>学完本章，你应当能够：</p>
+<p>写出物理中常见的偏微分方程，说出它们的类型和需要的定解条件； 用分离变量法把偏微分方程化为常微分方程的本征值问题，并用 Fourier 级数确定系数； 理解脉冲法（Duhamel 原理）和格林函数的思想，会用格林函数写出有源问题的解； 从微分方程构造对应的泛函，推导 Euler–Lagrange 方程； 把泛函离散化得到差分方程，并用松弛法迭代求解。</p>
+<h3 id="先修知识">先修知识</h3>
+<p>常微分方程，特别是二阶线性常微分方程的通解； Fourier 级数与 Fourier 变换； 多元微积分（梯度、散度、Laplace 算子），以及球坐标； 会运行简单的 Python 程序（NumPy，部分用到 SciPy）。</p>
+<h3 id="如何使用本讲义">如何使用本讲义</h3>
+<p>初读时，可先沿弦振动、热核和变分法三个问题往下读。氢原子与变密度弦留到熟悉本征函数展开之后，再比较两例中内积的权重从何而来。</p>
+<p>推导和练习答案可以展开阅读。配套程序与图表的对应关系列在文末，建议先写下自己的预测，再与计算结果比较。</p>
+<h3 id="本章路线图">本章路线图</h3>
+<h2 id="物理中的偏微分方程">物理中的偏微分方程</h2>
+<p>先看一小段弦。两端张力的竖直分量若不能抵消，这一段弦就有加速度。再看金属丝上同样短的一段，流入的热量多于流出的热量，这一段的温度就会上升。两次推理都从比较左右两侧开始，所以方程里都能见到空间二阶导数。区别在于，一个不平衡决定加速度，另一个不平衡直接决定温度的变化率。</p>
+<p>静电场又给出了第三种情形。电荷分布和边界电势给定以后，我们要找的是各处同时满足静电规律的电势分布。先把这三类问题放在一起看，后面选择求解方法时就会有物理依据。</p>
+<h3 id="泊松方程">泊松方程</h3>
+<p>泊松方程（Poisson equation）：</p>
+<p>比如：</p>
+<p>\phi(\vec r) 为静电势，\vec r 为坐标矢量，\rho(\vec r) 为电荷密度分布； \phi(\vec r) 为牛顿引力势，\rho(\vec r) 为质量密度分布（若用能量密度 \varepsilon，则 \rho=\varepsilon/c^2）。</p>
+<p>写出比例系数（国际单位制）：</p>
+<p>两式符号相反，因为同号电荷相斥，而质量之间相互吸引。</p>
+<p>若 \rho(\vec r)\propto\delta(\vec r-\vec r_1)（点源），则</p>
+<p>例如点电荷 q 的电势为 \phi=\dfrac{q}{4\pi\epsilon_0|\vec r-\vec r_1|}。这个“点源的解”就是后面要讲的格林函数的最简单例子：任意电荷分布的电势都可以看成许多点电荷电势的叠加（见 [5, §1.7、§1.10]）。</p>
+<h3 id="波动方程">波动方程</h3>
+<p>波动方程（wave equation）：</p>
+<p>比如：</p>
+<p>u(\vec r,t) 为电磁波矢量势 A^\mu(\vec r,t)，R(\vec r,t) 与电流 j^\mu 成正比； u(\vec r,t) 为引力波强度 h_{\mu\nu}(\vec r,t)，R(\vec r,t) 与物质的能动张量成正比。</p>
+<p>注：两个例子的完整形式如下。 电磁场：在 Lorenz 规范下，A^\mu=(\phi/c,\vec A) 满足 \frac{1}{c^2}\partial_t^2A^\mu-\nabla^2A^\mu=\mu_0j^\mu [5, §6.3]。 引力波：线性化 Einstein 方程在谐和规范下为 \frac{1}{c^2}\partial_t^2\bar h_{\mu\nu}-\nabla^2\bar h_{\mu\nu}=\frac{16\pi G}{c^4}T_{\mu\nu}，其中 \bar h_{\mu\nu} 是迹反转的度规扰动 [6, §1.1]。 源与辐射场。 线性化引力场方程由能动张量直接驱动。对孤立、慢运动的源，在远区展开推迟解后，辐射场的领头项才与质量四极矩的二阶时间导数成正比 [6, §3.3]。</p>
+<p>回到开头的弦。即使已经画好了弦的形状，仍可以让它以不同速度向上或向下运动。因此拍一张照片并不足以预言它下一刻的位置，还须给出初速度。看到下一个方程时，不妨留意它需要几份初始数据，以及其中的未知函数能否像位移那样直接观测。</p>
+<h3 id="schrödinger-方程">Schrödinger 方程</h3>
+<p>Schrödinger 方程（量子力学）：</p>
+<p>其中 \mathcal H 为哈密顿量，\Psi 为（复）波函数。</p>
+<h3 id="扩散方程">扩散方程</h3>
+<p>扩散方程（diffusion equation），也是热传导方程：</p>
+<p>若 D 为常数：</p>
+<p>其中 n 为粒子浓度，D 为扩散率，S 为源。</p>
+<p>思考：比较自由粒子的 Schrödinger 方程 i\hbar\,\partial_t\psi=-\frac{\hbar^2}{2m}\nabla^2\psi 与扩散方程 \partial_tn=D\nabla^2n，它们只差一个因子 i。如果令 t=-i\tau（“虚时间”），会得到什么？（见练习 2 和 [7, §9.4]。这个技巧正是《量子蒙特卡洛模拟》一章中格林函数蒙特卡洛方法的出发点。）</p>
+<p>以上方程都是线性的。线性方程的叠加原理要分两种情形理解（记方程为 \mathcal Lu=f，\mathcal L 是线性微分算子，f 为源）：</p>
+<p>齐次方程（f=0）：任意两个解的线性组合仍是解； 非齐次方程：若 \mathcal Lu_1=f_1，\mathcal Lu_2=f_2，则 \mathcal L(\alpha u_1+\beta u_2)=\alpha f_1+\beta f_2，即源与响应一起叠加。对固定的源 f，两个解的组合满足 \mathcal L(\alpha u_1+\beta u_2)=(\alpha+\beta)f，一般不再是原问题的解；原问题的全部解是“一个特解 + 齐次方程的通解”。</p>
+<p>前一条是分离变量和 Fourier 展开（齐次解的叠加）的基础，后一条是格林函数方法（把源拆成点源，响应随之叠加）的基础。</p>
+<p>现在可以定量比较两条曲线了。在光滑峰顶，曲率为负。对常系数、无源的扩散方程，这意味着峰顶原位置的温度正在降低。对弦方程，这只说明该处有向下的加速度。如果弦此刻仍向上运动，它还会继续上升一小段时间。仅差一个时间导数，物理预言就不同了。</p>
+<h3 id="非线性方程">非线性方程</h3>
+<p>不可压缩（常密度 \rho_0）流体的 Navier–Stokes 方程组 [8, §10、§15; 9]：</p>
+<p>其中 \vec v 为速度，P 为压强，\nu=\eta/\rho_0 为运动粘滞系数（\eta 为动力粘滞系数）。四个方程对应四个未知函数 \vec v 和 P。压强没有自己的演化方程，也不由状态方程决定：它的作用是在每一时刻维持约束 \nabla\cdot\vec v=0。对动量方程取散度并利用 \nabla\cdot\vec v=0，得到压强满足的 Poisson 方程 \nabla^2P=-\rho_0\nabla\cdot\big[(\vec v\cdot\nabla)\vec v\big]。(\vec v\cdot\nabla)\vec v 项含有未知函数与其导数的乘积，使方程成为非线性的。</p>
+<p>在常密度流体中，动力黏度 \eta 与运动黏度 \nu=\eta/\rho_0 的量纲不同。将动量方程除以密度后，速度的 Laplace 项前应是 \nu，其量纲与扩散系数相同。可压缩流体还需考虑体黏度及能量方程 [8, §15]。</p>
+<p>非线性偏微分方程非常难以解析求解，主要依靠数值求解。例如 Einstein 方程、Boltzmann 方程。</p>
+<h3 id="物理方程一览">物理方程一览</h3>
+<p>| 方程 | 类型 | 物理过程 | 定解条件 | 特点 | |---|---|---|---|---| | Poisson / Laplace | 椭圆型 | 平衡态、静态场 | 给定源和相容的边界条件 | 每点受整个边界影响 | | 波动方程 | 双曲型 | 波的传播 | 两个初始条件（u 与 u_t）+ 边界条件 | 有限传播速度，可逆 | | 扩散方程 | 抛物型 | 扩散、热传导 | 一个初始条件 + 边界条件 | 扰动瞬间传遍全空间，不可逆，趋于平滑 | | Schrödinger 方程 | 形式上与抛物型相同（时间一阶、空间二阶） | 量子演化 | 一个初始条件 + 边界条件 | 系数为虚数：波动、色散，没有耗散，可逆 | | Navier–Stokes（不可压缩） | 非线性；速度方程含抛物型的粘滞项，压强满足椭圆型方程 | 流体运动 | 初始条件 + 边界条件 | 可能出现湍流 |</p>
+<p>表中“类型”指椭圆、双曲、抛物的分类（由最高阶导数项决定，见《有限差分法》和 [7, §1.6]）；线性与非线性是另一个分类维度。非线性方程也可以按最高阶项分类，Navier–Stokes 方程就兼有抛物型（粘滞项）和椭圆型（压强约束）的特征。</p>
+<p>给定边界数据一定有解吗？ 设连通区域内 -\nabla^2\phi=f，边界上给定外法向导数 \partial_n\phi=g。对全域积分，应用散度定理得</p>
+<p>这是纯 Neumann 问题的相容条件。例如绝热容器不断吸收热量，若没有散热途径，就不可能达到稳态。即使满足相容条件，\phi+C 仍然给出同一组导数。静电场 -\nabla\phi 因而唯一，电势的零点还需另选。数值计算中可指定平均电势为零，消去常数模。</p>
+<p>本节要点 物理中最常见的三类线性方程：Poisson 方程（椭圆型）、波动方程（双曲型）、扩散方程（抛物型）。 方程类型决定了需要什么样的定解条件，也决定了解的性质（平衡、传播、平滑化）。 点源的解（如 1/|\vec r-\vec r_1|）是格林函数的雏形，线性方程的解可以由点源解叠加得到。</p>
+<h3 id="练习">练习</h3>
+<p>1. 写出一维波动方程 u_{tt}=c^2u_{xx} 和一维扩散方程 u_t=Du_{xx} 的类型判别式 b^2-ac（记号见《有限差分法》）。 2. 在自由粒子的 Schrödinger 方程中令 t=-i\tau，证明它变成扩散方程，并求出对应的扩散系数 D。</p>
+<p>1. 把 (x,y) 换成 (t,x)。波动方程 u_{tt}-c^2u_{xx}=0：a=1，b=0，c_{\text{coef}}=-c^2，b^2-ac_{\text{coef}}=c^2&gt;0，双曲型。扩散方程 u_t-Du_{xx}=0 中没有 u_{tt} 和 u_{tx}：a=0，b=0，b^2-ac_{\text{coef}}=0，抛物型。 2. t=-i\tau 时 \partial_t=i\,\partial_\tau，代入 i\hbar\,\partial_t\psi=-\frac{\hbar^2}{2m}\nabla^2\psi 得 -\hbar\,\partial_\tau\psi=-\frac{\hbar^2}{2m}\nabla^2\psi，即 \partial_\tau\psi=\frac{\hbar}{2m}\nabla^2\psi，扩散系数 D=\dfrac{\hbar}{2m}。</p>
+<h2 id="分离变量与本征值问题">分离变量与本征值问题</h2>
+<p>一根弦上有无穷多个点，似乎得同时追踪无穷多个位移。先试着找一种特别简单的运动，让各点按照同一节奏振动，只是振幅和正负号不同。这样，弦的形状由一个空间函数给出，振动的节奏由一个时间函数给出。两者相乘就是一个分离变量解。</p>
+<p>一般的拨弦并不会始终保持原来的形状。接下来要分两步做。先用两端固定的条件挑出允许的振动形状，再看初始形状和初速度各含有多少这样的成分。第一步引出本征值，第二步用到正交展开。经典的系统论述见 [1, 第 V 章]，入门可读 [7, §4.1]。</p>
+<h3 id="一维波动方程">一维波动方程</h3>
+<p>考虑一维、无源的波动方程：</p>
+<p>u(x,t)：t 时刻 x 处弦的位移； c：波的相速度，c=\sqrt{T/\rho}，T 为弦的张力（tension），\rho 为弦的线密度（density）。</p>
+<p>边界条件：u(0,t)=0，u(L,t)=0（两端固定）。</p>
+<p>第一步：分离变量。 假设解具有如下形式：</p>
+<p>其中 X(x) 只是 x 的函数，\Theta(t) 只是 t 的函数。代入式 (1) 并两边除以 X\Theta：</p>
+<p>左边只依赖 t，右边只依赖 x，两者相等就只能都等于同一个常数。</p>
+<p>设 c^2X&#x27;&#x27;/X=\kappa。</p>
+<p>若 \kappa=\mu^2&gt;0：X=Ae^{\mu x/c}+Be^{-\mu x/c}。由 X(0)=0 得 B=-A，于是 X=2A\sinh(\mu x/c)；再由 X(L)=0 得 A=0。只有零解。 若 \kappa=0：X=A+Bx，由两端条件得 A=B=0。只有零解。 若 \kappa=-\omega^2&lt;0：X=A\sin kx+B\cos kx，k=\omega/c，可以有非零解（见下文）。</p>
+<p>所以要满足两端固定的边界条件，分离常数只能是负数。物理上也很自然：弦在平衡位置附近做振荡，而不是指数增长。</p>
+<p>第二步：解本征值问题。 由式 (2)，</p>
+<p>此解需要满足边界条件 X(0)=0，X(L)=0 \Rightarrow 本征值问题：X\equiv0 总满足边界条件，但只有特定的 k 才有满足边界条件的非零解。</p>
+<p>k_n 是本征值（的平方根），\sin k_nx 是对应的本征函数，称为第 n 个简正模。</p>
+<p>第三步：时间部分。 将 k=k_n 代入 \Theta(t) 的方程 \Theta&#x27;&#x27;(t)+\omega_n^2\Theta(t)=0：</p>
+<p>各模式的频率是基频 \omega_1=\pi c/L 的整数倍（谐波），这就是弦乐器能发出“和谐”音的原因。</p>
+<p>第四步：叠加。 方程是线性的，所有简正模的叠加仍是解：</p>
+<p>问题：a_n、b_n 怎么确定？这需要初始条件。比如：</p>
+<p>这正是 Fourier 正弦级数 [1, 第 II 章; 7, 第 5 章]。可以得到</p>
+<p>本征函数满足正交关系</p>
+<p>（用积化和差：\sin A\sin B=\frac12[\cos(A-B)-\cos(A+B)]，n\neq m 时两项在一个整周期上积分均为零；n=m 时得 L/2。）</p>
+<p>把 u_0(x)=\sum_nb_n\sin k_nx 两边乘以 \sin k_mx 并在 [0,L] 上积分，求和中只剩 n=m 一项：</p>
+<p>对 v_0 同理，只是系数多了 \omega_n。</p>
+<p>读到这里，可以把求展开系数的过程和向量投影对照起来。在平面上，把一个向量投到两条互相垂直的轴上，就能分别读出它的两个分量。这里的“轴”是一列正交的振动形状，内积变成了沿弦长的积分。只要初始形状与某个模态的乘积在弦的两半恰好抵消，这个模态从初位移得到的系数就是零。下例中，试先用对称性判断在正中央拨弦时哪些模态不会被激发。</p>
+<h4 id="算例拨弦">算例：拨弦</h4>
+<p>把弦的中点拉起高度 h 后静止释放：u_0(x) 为三角形，v_0(x)=0，于是 a_n=0。由式 (4)：</p>
+<p>两点观察：</p>
+<p>偶数阶模式的系数为零：这些模式恰好在中点有节点，在中点拨弦激发不了它们； 系数按 1/n^2 衰减，级数收敛很快：初始形状连续，只在中点有一个“尖角”。如果初始形状有跳跃，系数只按 1/n 衰减，并会在跳跃处出现 Gibbs 振荡。</p>
+<p>注：Fourier 级数的“收敛”有不同的含义。若 u_0 连续、分段光滑且 u_0(0)=u_0(L)=0，正弦级数一致收敛到 u_0；若 u_0 只是平方可积，级数只在均方意义下收敛；在跳跃点，级数收敛到左右极限的平均值。拨弦的初始形状在中点有尖角，这个尖角沿特征线 x\pm ct= 常数传播（图 4(b) 中梯形的棱角）。在这些点上 u 的二阶导数不存在，所以这时式 (3) 应理解为波动方程的弱解（广义解），而不是处处二阶可微的经典解。真实的弦有一定刚度，尖角会被抹圆。收敛定理见 [7, §5.4–5.5]，弱解（分布意义下的解）见 [7, §12.1]。</p>
+<p>数值实验 拨弦的尖角为何最难重建？</p>
+<p>取 L=c=1，中点抬高 0.1 后静止释放。偶数模在中点为零，只有奇数模有贡献。累加到第 200 项时，中点位移为 0.099797。再把截断阶数加倍，比较尖角处和两侧直线段上的误差。尖角处各奇数项对位移同号，余项的量级由 \sum_{n&gt;N}n^{-2} 决定。</p>
+<p>配套程序 · string_modes.py</p>
+<h3 id="本征值问题">本征值问题</h3>
+<p>弦的例子说明了本征值问题的要点：齐次的线性方程加上齐次的边界条件，X\equiv0 永远是解；只有参数取某些特定值（本征值）时，才存在非零解（本征函数）。一维中最常见的形式是 Sturm–Liouville 问题</p>
+<p>加齐次边界条件（例如 y(a)=y(b)=0）。若 p、p&#x27;、q、w 在 [a,b] 上连续，且 p&gt;0、w&gt;0（规则 Sturm–Liouville 问题），则：</p>
+<p>本征值都是实数，可排成 \lambda_1&lt;\lambda_2&lt;\cdots\to\infty，每个本征值只对应一个（相差常数因子的）本征函数，第 n 个本征函数在 (a,b) 内有 n-1 个零点；若还有 q\ge0，在上述边界条件下本征值都是正的（方程乘以 y 积分即可看出）； 不同本征值的本征函数关于权函数 w 正交：\displaystyle\int_a^bw\,y_my_n\,\mathrm dx=0（m\neq n）； 本征函数构成完备集，可以用来展开函数。Fourier 正弦级数就是 p=w=1、q=0 的特例。</p>
+<p>这些结论的证明见 [1, 第 V–VI 章]、[10, 第 8 章] 或 [7, 第 11 章]。</p>
+<p>两端固定的均匀弦是 p=1、q=0、w=1、\lambda=k^2 的情形；下文的变密度弦则有 w=\rho(x)，所以正交关系要带权 \rho。</p>
+<p>辨析。 y^{\prime\prime}=\lambda，y(0)=y(1)=0 对每个 \lambda 都有解 y=\lambda x(x-1)/2。这里的 \lambda 控制外源强度。固定端自由振动中，\lambda 乘在未知函数上，要求齐次问题存在非零解才会选出本征值。</p>
+<p>数值上有两种常用办法：</p>
+<p>打靶法：从一端出发积分常微分方程，调节 \lambda 使另一端满足边界条件（在常微分方程一章中介绍）； 矩阵法：用有限差分把微分算子离散成矩阵，本征值问题变成矩阵本征值问题（见下文“非齐次波动方程”中的例子）。</p>
+<h3 id="氢原子问题量子力学">氢原子问题（量子力学）</h3>
+<p>其中 \mu=\dfrac{m_em_p}{m_e+m_p} 是电子与质子的约化质量（非常接近电子质量 m_e）。这里用 \mu 表示质量，是为了和下面的磁量子数 m_l 区分。</p>
+<p>势 V\propto-\dfrac1r，球对称，所以用球坐标：</p>
+<p>得到偏微分方程</p>
+<p>分离径向与角向。 假定解具有如下形式：</p>
+<p>代入并两边乘以 -\dfrac{2mr^2}{\hbar^2}\dfrac{1}{RY}：</p>
+<p>这里把分离常数写成 l(l+1) 只是一种参数化，此时 l 还可以是任意（复）数，具体取值由边界条件决定。</p>
+<p>分离 \theta 与 \phi。 继续令 Y(\theta,\phi)=\Theta(\theta)\Phi(\phi)：</p>
+<p>这里的“边界条件”是周期性：\Phi(\phi+2\pi)=\Phi(\phi) \Rightarrow m_l=0,\pm1,\pm2,\cdots</p>
+<p>其余两个方程的结论（推导见量子力学教材，如 [11, §4.1–4.2]；也可参看 [7, §9.5]）：</p>
+<p>角向方程：令 x=\cos\theta，\Theta 的方程化为缔合 Legendre 方程。要求解在 \theta=0,\pi（即 x=\pm1）处有界，得到 l=0,1,2,\cdots 且 |m_l|\le l，解为缔合 Legendre 函数 P_l^{m_l}(\cos\theta)。\Theta\Phi 合起来就是球谐函数 Y_l^{m_l}(\theta,\phi)。 径向方程：令 u(r)=rR(r)，径向方程化为一维 Schrödinger 方程（见下式），多出来的 \frac{\hbar^2l(l+1)}{2\mu r^2} 项是离心势。要求 u(0)=0 且 r\to\infty 时 u\to0，对 V=-\dfrac{e^2}{4\pi\epsilon_0r} 得到束缚态能级 E_n=-\dfrac{\mu e^4}{2(4\pi\epsilon_0)^2\hbar^2n^2}\approx-\dfrac{13.6\ \mathrm{eV}}{n^2}，n=l+1,l+2,\cdots</p>
+<p>提示：对一般的球对称势 V(r)，径向方程没有解析解，但它只是一个一维本征值问题，正好可以用打靶法或矩阵法数值求解。原子的数值计算（包括《密度泛函理论》一章中的原子计算）正是这样做的。</p>
+<h3 id="非齐次波动方程变密度弦">非齐次波动方程（变密度弦）</h3>
+<p>考虑弦的密度随位置变化、且计入重力的情形（g=9.8\,\mathrm{m/s^2} 为重力加速度）：</p>
+<p>利用线性，把解拆成齐次方程的通解与非齐次方程的一个特解之和：</p>
+<p>其中 u_h 对应 g=0，u_p 为 g\neq0 时的特解。</p>
+<p>齐次部分（g=0）。 分离变量 u_h(x,t)=X(x)\Theta(t)：</p>
+<p>这是一个带权函数 \rho(x) 的本征值问题（Sturm–Liouville 问题，p=1，q=0，w=\rho/T，\lambda=\omega^2）。它的本征频率一般没有解析表达式，需要数值求解。</p>
+<p>与均匀弦不同，本征函数的正交关系要带权 \rho：</p>
+<p>（证明：把 X_m、X_n 满足的式 (6) 分别乘以 X_n、X_m，相减后在 [0,L] 上积分。左边 \int(X_m&#x27;&#x27;X_n-X_n&#x27;&#x27;X_m)\,\mathrm dx=\big[X_m&#x27;X_n-X_n&#x27;X_m\big]_0^L=0，右边为 \frac{\omega_n^2-\omega_m^2}{T}\int\rho X_mX_n\,\mathrm dx，而 \omega_m\neq\omega_n。）因此由初始条件定系数时也要用带权内积，例如初始位移的展开系数为 b_n=\dfrac{\int_0^L\rho\,u_0X_n\,\mathrm dx}{\int_0^L\rho X_n^2\,\mathrm dx}。</p>
+<p>数值求解：矩阵法。 用二阶中心差商离散 X&#x27;&#x27;，取 x_j=jh，h=L/J，式 (6) 化为广义矩阵本征值问题</p>
+<p>取 T=1，L=1，J=400，计算结果如下：</p>
+<p>| n | 均匀弦（数值） | 均匀弦（精确 n\pi） | \rho=1+x（数值） | |---|---|---|---| | 1 | 3.14158 | 3.14159 | 2.55898 | | 2 | 6.28312 | 6.28319 | 5.14435 | | 3 | 9.42456 | 9.42478 | 7.72472 | | 4 | 12.56585 | 12.56637 | 10.30345 | | 5 | 15.70695 | 15.70796 | 12.88136 |</p>
+<p>均匀弦的低阶频率与精确值吻合得很好：第 1 阶误差约 1\times10^{-5}，到第 5 阶增大到约 1\times10^{-3}。这是因为差分格式的本征频率为 \omega_n=\frac2h\sin\frac{n\pi h}{2}，误差约为 (n\pi)^3h^2/24（离散 Laplace 算子的本征值见 [12, §2.10]），随阶数迅速增大：网格只能准确描述波长远大于 h 的低阶模态。变密度弦的频率降低了（弦整体变重了），且不再是严格的整数倍。</p>
+<p>数值实验 让弦的右半段逐渐变重</p>
+<p>记刚度矩阵为 K，节点密度组成的对角矩阵为 M。令 Y=M^{1/2}X，则</p>
+<p>对称矩阵的两个不同本征向量满足 Y_m^TY_n=0，变回原变量就得到 X_m^TMX_n=0。在 J=400 时，密度从 1 改为 1+x，基频从 3.14158 降至 2.55898。可由 \omega^2=T\int (X&#x27;)^2\,\mathrm dx/\int\rho X^2\,\mathrm dx 判断变化方向。比较有限元的弦振动算例时，注意那里的本征值为 \omega^2，频率须开平方。</p>
+<p>配套程序 · string_variable_density.py</p>
+<p>非齐次部分（g\neq0）。 进一步考虑静态情况 u_p(x,t)=u_p(x)：</p>
+<p>它描述弦在重力作用下的静态下垂。之后 u(x,t)=u_h(x,t)+u_p(x)：弦在下垂的平衡位置附近做简正振动。</p>
+<p>注意初始条件是对完整的解 u 给出的。若 u(x,0)=u_0(x)，\partial_tu(x,0)=v_0(x)，则振动部分的初值为</p>
+<p>再用上面的带权内积展开。例如弦从静止的下垂平衡位置出发（u_0=u_p，v_0=0），则 u_h\equiv0，弦根本不振动。</p>
+<p>本节要点 分离变量四步：设乘积形式 → 分离出常微分方程 → 由边界条件解本征值问题 → 叠加并用正交性匹配初始条件。 两端固定的弦：k_n=n\pi/L，\omega_n=n\pi c/L，系数由 Fourier 正弦级数给出。 本征值问题一般需要数值求解：打靶法或有限差分矩阵法。 非齐次问题：解 = 齐次通解 + 一个特解。</p>
+<h3 id="练习-1">练习</h3>
+<p>3. 在 x=L/4 处把弦拉起高度 h 后释放，求 b_n。哪些模式没有被激发？ 4. 若弦的右端自由（u_x(L,t)=0），左端固定，求本征值 k_n 和本征函数。 5. 均匀弦（\rho 为常数）在重力下的静态下垂 u_p(x) 是什么形状？最大下垂量是多少？ 6. 对变密度弦，WKB 近似给出 \omega_n\approx\dfrac{n\pi\sqrt T}{\int_0^L\sqrt{\rho(x)}\,\mathrm dx}。对 \rho=1+x（T=L=1）计算这个估计，并与上表比较。</p>
+<p>3. 对拉起点为 x=a 的一般情况，b_n=\dfrac{2hL^2}{n^2\pi^2a(L-a)}\sin\dfrac{n\pi a}{L}。a=L/4 时 b_n=\dfrac{32h}{3n^2\pi^2}\sin\dfrac{n\pi}{4}，n=4,8,12,\cdots 的模式没有被激发（它们在 x=L/4 处有节点）。 4. X=A\sin kx，由 X&#x27;(L)=0 得 \cos kL=0，k_n=\left(n-\frac12\right)\dfrac{\pi}{L}，n=1,2,\cdots 5. 积分两次并用 u_p(0)=u_p(L)=0：u_p(x)=\dfrac{\rho g}{2T}x(x-L)，是抛物线（小下垂近似下；严格解是悬链线）。最大下垂在中点，|u_p(L/2)|=\dfrac{\rho gL^2}{8T}。 6. \int_0^1\sqrt{1+x}\,\mathrm dx=\frac23\left(2^{3/2}-1\right)\approx1.2190，\omega_n\approx2.577n：2.58, 5.15, 7.73, 10.31, 12.89，与数值结果吻合得很好，n 越大越准。</p>
+<h2 id="脉冲法与格林函数">脉冲法与格林函数</h2>
+<p>前面我们把一张初始图像拆成若干模态。现在想象向静水里滴墨水，第一滴刚刚散开，又落下第二滴。观察同一时刻的水面，早先那滴已经散得很宽，后来那滴还集中在落点附近。要算总浓度，必须分别记住每一滴的位置、用量和已经扩散了多久。</p>
+<p>对于线性方程，可以先求一次单位点脉冲的响应，即格林函数，再把所有贡献相加。连续滴入时，求和就变成了积分。若观察时刻为 t，某一滴在 t&#x27; 落下，它在核函数里应当经历的时间便是 t-t&#x27;。在时间上这样分解源项，称为脉冲法，也就是 Duhamel 原理的应用 [2, 7, §3.3–3.4]。</p>
+<h3 id="三维扩散方程脉冲法">三维扩散方程（脉冲法）</h3>
+<p>考虑三维扩散方程（各向同性、无界空间）：</p>
+<p>初值 n(\vec r,0)=0，源 S(\vec r,t) 与时间和坐标都相关。</p>
+<p>脉冲法（impulse method）：将源 S(\vec r,t) 看成是无限多个脉冲 S(\vec r,\tau)\,\delta(t-\tau)\,\mathrm d\tau 的叠加，这样解 n(\vec r,t) 就是各脉冲源产生的解的叠加：</p>
+<p>其中 \eta(\vec r,t;\tau) 满足</p>
+<p>等价为（把 t=\tau 时刻注入的脉冲看作初始条件）</p>
+<p>于是有源问题化为一族无源的初值问题。</p>
+<p>思考：为什么带 \delta(t-\tau) 的源等价于在 t=\tau 时刻给定初值 S(\vec r,\tau)？（提示：把方程从 \tau-0 到 \tau+0 对 t 积分。）</p>
+<p>用分离变量解式 (9)。 记 \eta(\vec r,t)\equiv\eta(\vec r,t;\tau)，假设 \eta(\vec r,t)=X(\vec r)\Theta(t)：</p>
+<p>在无界空间中没有边界条件限制 \vec k，本征值 k^2 取连续值，所以叠加由求和变成积分（Fourier 积分）：</p>
+<p>A_{\vec k} 由初始条件 \eta(\vec r,\tau)=S(\vec r,\tau) 的 Fourier 变换确定。代入并先对 \vec k 积分：</p>
+<p>代入 A_{\vec k} 后交换积分次序，需要计算（记 s=t-\tau，\vec R=\vec r-\vec r&#x27;）</p>
+<p>三个方向相互独立。对每个一维积分配方：</p>
+<p>再利用 \int_{-\infty}^{\infty}e^{-Dsq^2}\,\mathrm dq=\sqrt{\pi/(Ds)}（积分路径平移到复平面不改变结果），得</p>
+<p>三个方向相乘即得式 (10)。</p>
+<p>量纲检查。 在 d 维空间中，单位脉冲的热核对空间积分必须为 1，所以峰值正比于 [D(t-\tau)]^{-d/2}。从一维推广到三维时，归一化因子也要随维数改变。</p>
+<p>G(\vec r,t) 是扩散方程的格林函数，也称热核：它是 t=0 时刻在原点放一个单位点源（\delta 函数）后浓度的分布（这里 D&gt;0，t&gt;0）。它有几个重要性质：</p>
+<p>总量守恒：\int G\,\mathrm d\vec r=1； 宽度随时间增长：每个方向的标准差为 \sqrt{2Dt}，即扩散距离 \propto\sqrt t； 对任何 t&gt;0，G 在全空间都不为零：扰动“瞬间”传到无穷远（抛物型方程的特点，与波动方程的有限传播速度不同）。</p>
+<p>注：严格说，G(\vec r,t) 是初值问题的热核：它只在 t&gt;0 上有定义，满足 \partial_tG=D\nabla^2G 和初值 G(\vec r,0^+)=\delta(\vec r)。有源方程 \partial_tn-D\nabla^2n=\delta(\vec r)\delta(t) 的因果格林函数是 H(t)\,G(\vec r,t)，H 为阶跃函数：源作用之前（t0 也是必要的：若 D&lt;0（“逆向扩散”），高斯积分发散，初值问题不适定。</p>
+<p>由式 (8) 和式 (10)，最终的解为</p>
+<p>参考：[2]；一维情形的推导也可见 [7, §2.4、§3.3]。</p>
+<p>对于给定的 S(\vec r,\tau)，式 (11) 可以通过数值积分求出。</p>
+<p>读图 7 时，用手指沿曲线从左到右扫过，想象把曲线下面积涂满。无界空间里一次注入的物质没有消失，曲线变宽多少，峰就要相应变矮。对一维热核，时间变为原来的四倍，特征宽度加倍，峰高减半。这同时给出了两项检验。如果数值结果的峰高在下降，面积也在减少，就要检查有限计算区域是否有物质流出，或积分时是否漏掉了网格宽度。</p>
+<h4 id="数值验证">数值验证</h4>
+<p>下面用一维情形检验式 (11)：取 D=0.1，源为 S(x,\tau)=e^{-x^2/(2\cdot0.1^2)}\,\big(1+\sin2\pi\tau\big)（空间上是窄高斯，强度随时间振荡）。分别用 Duhamel 积分和 Crank–Nicolson 差分格式 [13; 14, §20.2] 计算 n(x,t=1)，两者最大差别约 2\times10^{-4}（解的峰值约 0.30）。差分解只能在有限区间上计算：这里把无界空间截断为 [-3,3]，两端取 n=0，只求解内点（三对角方程组用追赶法求解，见 [14, §2.4]）。到 t=1 时解在 |x|\gtrsim2 处已可忽略，截断边界对结果没有实质影响。</p>
+<p>数值实验 曲线重合到什么程度？</p>
+<p>在 [-3,3] 上取 240 个区间，差分推进 2000 步，Duhamel 积分取 400 个时间中点。源的空间部分与热核都是高斯函数，卷积后方差为 s^2+2D(t-\tau)。归一化因子还要乘 s/\sqrt{s^2+2D(t-\tau)}，才能保持这次注入的总量。</p>
+<p>积分法和差分法给出的峰值分别为 0.299978 和 0.300202。两者之差同时受到时间求积、差分离散和区域截断的影响。将求积点数加倍，再单独减半空间步长，观察哪一次最明显地改变右图。</p>
+<p>配套程序 · heat_kernel.py</p>
+<h3 id="有源的波动方程">有源的波动方程</h3>
+<p>考虑有源的波动方程</p>
+<p>注：式 (12) 两边乘了 c^2，这里的 R 相当于本章开头波动方程 \frac{1}{c^2}u_{tt}-\nabla^2u=R 中的 c^2R。下面均以式 (12) 为准。</p>
+<p>同样把解拆成通解与特解：u(\vec r,t)=u_h(\vec r,t)+u_p(\vec r,t)。</p>
+<p>齐次部分 u_h：\nabla^2u_h=\dfrac{1}{c^2}\dfrac{\partial^2u_h}{\partial t^2}，分离变量 u_h(\vec r,t)=X(\vec r)\Theta(t)：</p>
+<p>其中 u_{\vec k}(\vec r) 是 \nabla^2 在给定边界条件下的（正交归一）本征函数。这里设区域有界，\vec k 取离散值；在无界空间中 \vec k 连续，求和要换成积分（如上一节扩散方程中的 Fourier 积分）。若边界条件允许 k=0 的模（如周期边界或 Neumann 边界），它的时间部分满足 \Theta&#x27;&#x27;=0，解为 A_0+B_0t 而不是振荡，需要单独处理。</p>
+<p>特解：时间域。 把 u_p 和源都按本征函数展开，u_p=\sum_{\vec k}q_{\vec k}(t)\,u_{\vec k}(\vec r)，R=\sum_{\vec k}r_{\vec k}(t)\,u_{\vec k}(\vec r)，代入式 (12)，每个模式都是一个受迫振子：</p>
+<p>这就是 Duhamel 原理用于振子的结果：\tau 时刻的冲量 r_{\vec k}(\tau)\,\mathrm d\tau 使振子获得速度，之后自由振动 \sin\omega_k(t-\tau)/\omega_k。它是源开始作用之前处于静止（零初始数据）的那个特解，并且自动是因果的：只有 \tau&lt;t 的源有贡献。</p>
+<p>特解：频域。 也可以对时间做 Fourier 变换（约定 u(t)=\frac{1}{\sqrt{2\pi}}\int\tilde u(\omega)e^{-i\omega t}\,\mathrm d\omega，于是 \partial_t\to-i\omega）。式 (12) 除以 c^2 后变换得</p>
+<p>将 \tilde u_p、\tilde R 按本征函数展开：</p>
+<p>归一化检查。 将式 (12) 变为 Helmholtz 形式时，空间算子前的 c^2 和源项必须同时处理。投影到单个模态后应回到受迫振子的响应分母 \omega_k^2-\omega^2。</p>
+<p>因果处方与共振。 未加 i0^+ 时，c_{\vec k} 的分母在实轴 \omega=\pm\omega_k 处为零，被积函数有极点，普通积分没有定义，必须指定积分路径怎样绕过极点。式 (13) 把 \omega 换成 \omega+i0^+，相当于把极点移到下半平面 \omega=\pm\omega_k-i0^+。由于 \tilde u_p 是 d_{\vec k} 与 1/(\omega_k^2-\omega^2) 的乘积，变回时间域是卷积，核为</p>
+<p>（s0 时在下半平面闭合，两个极点的留数给出 \sin\omega_ks/\omega_k。）这正是上面时间域 Duhamel 积分的核。所以 +i0^+ 处方的作用是选出推迟解（因果解）[5, §6.4; 10, 第 10 章]。若改用 -i0^+，得到的是超前解，它与推迟解相差一个齐次解。</p>
+<p>这里要区分两件事：</p>
+<p>选择因果解是对解的选择（等价于规定源作用之前系统静止），与有没有阻尼无关：无阻尼系统同样有推迟解。 引入真实阻尼（方程中加 \gamma\,\partial_tu）会把极点真正移到下半平面 \omega\approx\pm\omega_k-i\gamma/2；\gamma\to0^+ 的极限恰好给出 +i0^+ 处方。</p>
+<p>当驱动频率 \omega 接近某个本征频率 \omega_k 时出现共振。若驱动严格以 \omega_k 持续作用，例如 r_{\vec k}=\cos\omega_kt（t&gt;0），无阻尼的推迟解为 q_{\vec k}=\dfrac{t\sin\omega_kt}{2\omega_k}，振幅随时间线性增长，不存在稳态；只有加入阻尼，振幅才会饱和到有限的稳态值。</p>
+<p>在三维无界空间中，取零初始数据（t\to-\infty 时没有场，也没有入射的自由波），按这种方式得到的特解就是熟悉的推迟势</p>
+<p>源在 \vec r&#x27; 处的变化要经过 |\vec r-\vec r&#x27;|/c 的时间才能传到 \vec r。一般的解还要加上由初始条件（或入射波）决定的齐次解 u_h。电磁学中的推迟势 [5, §6.4–6.5]、引力波的四极辐射公式 [6, 第 3 章] 都由它出发。</p>
+<h3 id="方法小结">方法小结</h3>
+<p>| 方法 | 适用条件 | 优点 | 局限 | 对应的数值方法 | |---|---|---|---|---| | 分离变量 | 线性、齐次方程，规则区域（矩形、圆、球等），系数可分离 | 得到解析解，物理图像清楚（简正模） | 区域和系数稍复杂就无法分离 | 本征值问题的打靶法、矩阵法 | | 格林函数 / 脉冲法 | 线性方程，已知格林函数（通常是无界空间或简单边界） | 有源问题统一写成积分 | 复杂边界下格林函数难求 | 数值积分；边界积分方法 | | 变分法（下一部分） | 方程可写成某个泛函的驻值条件（如自伴的椭圆型问题） | 适合复杂区域；自然给出对称的离散格式，泛函正定时离散矩阵也正定 | 需要先构造泛函；泛函不正定时只有驻值，没有极小值 | 有限差分、有限元、松弛迭代 |</p>
+<p>偏微分方程 \xrightarrow{\ \text{分离变量}\ } 常微分方程 \to 数值求解（边值 + 初值问题）：解析与数值相结合。</p>
+<p>本节要点 Duhamel 原理：有源问题 = 一族无源初值问题的叠加，见式 (8)、(9)。 扩散方程的格林函数是高斯函数，宽度 \propto\sqrt{Dt}，见式 (10)。 有源波动方程按本征函数展开后，每个模式是一个受迫振子，时间域的解是 Duhamel 积分；频域中用 \omega\to\omega+i0^+ 绕过共振极点，选出因果的推迟解。这是对解的选择，不依赖阻尼；阻尼只是给出同样处方的一种物理机制。</p>
+<h3 id="练习-2">练习</h3>
+<p>7. 验证一维热核 G(x,t)=\dfrac{1}{\sqrt{4\pi Dt}}e^{-x^2/(4Dt)} 满足 G_t=DG_{xx}，且 \int_{-\infty}^{\infty}G\,\mathrm dx=1。 8. 由式 (10) 计算三维热核的均方位移 \langle r^2\rangle=\int r^2G\,\mathrm d\vec r。 9. 运行 heat_kernel.py，把源的时间部分改成 1+\sin(20\pi\tau)（振荡快 10 倍），t=1 时的峰值如何变化？为什么？</p>
+<p>7. 记 G=(4\pi Dt)^{-1/2}e^{-x^2/4Dt}，则 G_t=G\left(-\dfrac{1}{2t}+\dfrac{x^2}{4Dt^2}\right)，G_x=-\dfrac{x}{2Dt}G，G_{xx}=G\left(-\dfrac{1}{2Dt}+\dfrac{x^2}{4D^2t^2}\right)，于是 DG_{xx}=G_t。归一化由高斯积分 \int e^{-x^2/4Dt}\,\mathrm dx=\sqrt{4\pi Dt} 得到。 8. 每个方向 \langle x^2\rangle=2Dt，所以 \langle r^2\rangle=6Dt。 9. 峰值从约 0.300 升到约 0.347，接近常数源 S\propto1 时的 0.358。扩散方程对快速振荡的源有“低通滤波”作用：振荡部分在扩散中被平均掉，只剩时间平均值 1 的贡献。而原来的慢振荡源在 \tau\in(0.5,1) 时 \sin2\pi\tau&lt;0，这段离观测时刻最近、扩散得最少、权重最大的时间里源偏弱，所以峰值明显偏低。</p>
+<h2 id="变分法">变分法</h2>
+<p>刚才的办法需要知道一次脉冲怎样在介质里传播。若材料性质随位置变化，或边界形状很复杂，写出这样的响应往往相当困难。我们换一个角度，先画一条满足边界条件的候选曲线，再轻轻挪动它的一小段。有什么量可以告诉我们，这条曲线离平衡还差多远？</p>
+<p>一个给定的函数通常给每个位置分配一个数，泛函则给整条候选曲线分配一个数。若所有允许的小改动都不能使这个数产生一阶变化，就找到了驻值。它是否为极小值还要另行判断。下面先用熟悉的扩散问题观察局部通量，再看怎样把这种平衡写成一个整体条件。有关变分原理的一般理论见 [1, 第 IV 章] 和 [3, 第 7 章]。</p>
+<h3 id="引子扩散方程的差分">引子：扩散方程的差分</h3>
+<p>在介绍变分法之前，我们先来看扩散方程</p>
+<p>如果 D(\vec r) 是常数，那么可以用通常的差分（t_{k+1}-t_k=\tau）：</p>
+<p>如果有二阶微分：</p>
+<p>同理，对空间的偏微分，x 方向（h_x=x_{k+1}-x_k）：</p>
+<p>y、z 方向同样处理（详见《有限差分法》）。</p>
+<p>如果 D(\vec r) 不是常数，\nabla\cdot D\nabla A 应该怎样离散？直接展开成 D\nabla^2A+\nabla D\cdot\nabla A 再分别差分，得到的格式往往不对称、不守恒。一种更好的方法是：</p>
+<p>微分方程 \longrightarrow 构造泛函 \longrightarrow 泛函离散 \longrightarrow 差分方程。</p>
+<p>以一维静电问题为例：</p>
+<p>我们可以构造泛函</p>
+<p>第一项 \frac12\epsilon\phi&#x27;^2 是电场能量密度；第二项 -\rho\phi 是固定的源 \rho 与场 \phi 之间的线性耦合项。变分原理：</p>
+<p>由于 \epsilon(x)&gt;0，对任何满足 \eta(0)=\eta(L)=0 的非零扰动 \eta，都有 U[\phi+\eta]-U[\phi]=\frac12\int_0^L\epsilon\,\eta&#x27;^2\,\mathrm dx&gt;0（\phi 为式 (14) 的解，一阶项为零）。所以式 (14) 的解使 U 取最小值。一般的泛函只保证驻值，见下文“从方程到变分形式”。</p>
+<p>U 不是静电能。 U 是用来导出方程的变分泛函，不能把它的两项直接当成物理能量相加。在解处，把式 (14) 乘以 \phi 积分并分部积分（边界项为零），得 \int_0^L\epsilon\phi&#x27;^2\,\mathrm dx=\int_0^L\rho\phi\,\mathrm dx，于是</p>
+<p>恰好是静电能 W 的相反数（静电能的两种写法见 [5, §1.11、§4.7]，Poisson 方程的变分表述见 [5, §1.12]）。电荷在自身电势中的能量 \frac12\int\rho\phi\,\mathrm dx 与场能 \frac12\int\epsilon\phi&#x27;^2\,\mathrm dx 是同一个能量的两种写法；把 -\rho\phi 解释成“电荷在电势中的势能”再与场能相加，既符号不对，又重复计数。</p>
+<p>下面先介绍变分原理本身，再回到这个例子。</p>
+<h3 id="变分原理">变分原理</h3>
+<p>参考：[3, 第 7 章; 15]。</p>
+<p>变分方法有比较悠久的历史，与力学、物理学的发展密切相关。</p>
+<h4 id="最速降线问题">最速降线问题</h4>
+<p>这是 Johann Bernoulli（约翰·伯努利）1696 年在 Acta Eruditorum 上向数学家们公开征解的问题 [16]，其历史和后续影响见 [17]。质点从 A(0,0) 由静止释放，只受重力、无摩擦地沿曲线下滑到 B(x_1,y_1)（y 轴向下，x_1&gt;0，y_1&gt;0），求下降最快的路径。</p>
+<p>建立泛函。 假设曲线 l：y=y(x)，0\le x\le x_1，计算下滑时间。</p>
+<p>质量为 m 的质点下滑到任意一点 P(x,y)，速度为 v=\dfrac{\mathrm ds}{\mathrm dt}，s 为曲线长度。失去的重力势能 mgy，得到的动能为 \frac12mv^2。由能量守恒得</p>
+<p>故所需时间为</p>
+<p>T 依赖于整个函数 y(x)，是 y 的泛函。起点处 y=0、速度为零，被积函数发散，所以式 (16) 是一个不正常积分。只要曲线在起点附近不是太平缓地出发（例如 y\propto x^a，0&lt;a&lt;2），积分就收敛；摆线在起点附近 y\propto x^{2/3}，满足这个条件。</p>
+<p>T 取极值 \Rightarrow 在 y(x)\to y(x)+\delta y(x) 下 \delta T=0，即 \dfrac{\delta T}{\delta y}=0（变分），其中 \delta y(0)=\delta y(x_1)=0（端点固定）。</p>
+<h4 id="eulerlagrange-方程">Euler–Lagrange 方程</h4>
+<p>一般地，设 I[y]=\displaystyle\int L(y,\dot y,t)\,\mathrm dt，端点固定。令 \delta I=0：</p>
+<p>第二个等号对 \delta\dot y 项做了分部积分。由于 \delta y 是任意函数，\delta I=0 要求被积函数处处为零：</p>
+<p>这就是 Euler–Lagrange 方程 [15, 第 1 章; 1, 第 IV 章]。把 L 取为拉格朗日量（动能减势能），它就是分析力学中的拉格朗日方程。</p>
+<h4 id="最速降线的解摆线">最速降线的解：摆线</h4>
+<p>把式 (17) 用于式 (16)（自变量为 x），可以解出最速降线。</p>
+<p>去掉常数因子 1/\sqrt{2g}，被积函数为 L(y,y&#x27;)=\sqrt{\dfrac{1+y&#x27;^2}{y}}，它不显含 x。</p>
+<p>Beltrami 恒等式：若 L 不显含自变量 x，则 Euler–Lagrange 方程有首次积分</p>
+<p>证明：\dfrac{\mathrm d}{\mathrm dx}\left(L-y&#x27;L_{y&#x27;}\right)=L_yy&#x27;+L_{y&#x27;}y&#x27;&#x27;-y&#x27;&#x27;L_{y&#x27;}-y&#x27;\dfrac{\mathrm d}{\mathrm dx}L_{y&#x27;}=y&#x27;\left(L_y-\dfrac{\mathrm d}{\mathrm dx}L_{y&#x27;}\right)=0。</p>
+<p>对最速降线：</p>
+<p>令 y&#x27;=\cot\dfrac\theta2，则 1+y&#x27;^2=\dfrac{1}{\sin^2(\theta/2)}，</p>
+<p>积分并利用 x(0)=0：</p>
+<p>这是半径为 R 的圆沿 x 轴滚动时圆周上一点的轨迹，即摆线。R 和终点参数 \theta_1 由曲线过 B(x_1,y_1) 确定。</p>
+<p>沿摆线的下滑时间：\mathrm ds=R\sqrt{2(1-\cos\theta)}\,\mathrm d\theta，v=\sqrt{2gy}=\sqrt{2gR(1-\cos\theta)}，所以 \mathrm dt=\sqrt{R/g}\,\mathrm d\theta，</p>
+<p>最速降线是摆线：x=R(\theta-\sin\theta)，y=R(1-\cos\theta)。下图比较了三条路径的下滑时间（B=(1,\,0.65)\,\mathrm m）：</p>
+<p>数值实验 最短的路与最快的路</p>
+<p>取终点 (1,0.65)\,\mathrm m，重力加速度为 9.8\,\mathrm{m/s^2}。直线和摆线的时间分别约为 0.668 s 和 0.566 s。圆弧需积分 \mathrm ds/\sqrt{2gy}，在出发点速度为零，可用弧长的平方根作变量消去可积奇点。先比较三条路径前一小段的下降高度，再解释总时间次序。</p>
+<p>配套程序 · brachistochrone.py</p>
+<p>从最速降线回到数值计算，保留一个关键动作就够了。把整条曲线换成经过若干节点的折线，固定两端，只上下移动第 i 个节点。对于只含函数及其一阶导数的局部积分，改变的只有相邻两段的贡献。于是对整条曲线求驻值，可以具体落实为对每个内部节点的高度求偏导。相邻节点也因此会在同一个离散方程里出现。</p>
+<h3 id="泛函的离散与松弛法">泛函的离散与松弛法</h3>
+<p>我们再次回到式 (15)：</p>
+<p>在 Euler–Lagrange 方程 (17) 中作替换 t\to x，y\to\phi：</p>
+<p>正是式 (14)。</p>
+<p>离散化。 现在把泛函中的积分变成离散求和（\phi_k=\phi(x_k)，h 为步长）：</p>
+<p>第一项来自 \displaystyle\int\frac12\epsilon\phi&#x27;^2\,\mathrm dx\approx\sum_kh\cdot\frac12\epsilon_{k-\frac12}\left(\frac{\phi_k-\phi_{k-1}}{h}\right)^2：导数 \phi&#x27; 自然地落在两个格点之间的中点上，所以 \epsilon 也取在半格点。</p>
+<p>把各个 \phi_k 当成独立变量，泛函的极值条件变为多元函数的极值条件：</p>
+<p>在式 (18) 的第一个求和中，\phi_k 出现在第 k 项和第 k+1 项里：</p>
+<p>两边乘以 -h 并整理即得式 (19)。</p>
+<p>我们就得到</p>
+<p>其中半格点上的值可以用相邻格点的平均：</p>
+<p>算术平均适用于 \epsilon 光滑的情形。若介质分层、\epsilon 在两个格点之间跳跃，就要利用式 (14) 的物理要求：通量 \epsilon\phi&#x27; 在界面上连续（\phi&#x27; 本身不连续）。把通量在 [x_k,x_{k+1}] 上近似为常数 F，则 \phi_{k+1}-\phi_k=F\int_{x_k}^{x_{k+1}}\frac{\mathrm dx}{\epsilon}，于是 \epsilon_{k+\frac12} 应取 \epsilon 的调和平均；若界面恰在两格点中间，</p>
+<p>这就像两段电阻串联。系数跳跃很大时，调和平均比算术平均准确得多 [18, 第 4 章]。</p>
+<p>式 (19) 正是《有限差分法》中变系数椭圆方程的“通量形式”差分格式：系数取在半格点上，系数矩阵对称。从泛函出发，这种格式是自然得到的，不需要猜。</p>
+<p>式 (19) 可以写成矩阵方程直接求解（三对角），也可以写成</p>
+<p>用于下面的迭代法：每个点的值是两个邻点的加权平均，再加上源的贡献。</p>
+<h4 id="松弛法relaxation-method">松弛法（Relaxation Method）</h4>
+<p>松弛法的系统介绍见 [14, §20.5] 和 [12, 第 4 章]，静电问题中的例子见 [5, §1.13]。首先猜一个满足边界条件的初值（比如全取零），然后反复用式 (20) 更新每个点，并按一定比例与旧值混合：</p>
+<p>其中 \phi_k^{(i)} 为第 i 次迭代的值，\phi_k^ 是用式 (20) 算出的值。根据计算 \phi_k^ 时用的邻点值，有两种做法：</p>
+<p>Jacobi 迭代：全部用上一轮的值 \phi_{k\pm1}^{(i-1)}； Gauss–Seidel 迭代：按 k 从小到大更新，\phi_{k-1} 用本轮刚算出的新值 \phi_{k-1}^{(i)}。</p>
+<p>参数 p 的含义：</p>
+<p>p=1：直接用 \phi_k^，即普通的 Jacobi 或 Gauss–Seidel 迭代； 1&lt;p&lt;2：超松弛（SOR，successive over-relaxation），“多走一步”，可以大大加快收敛； 0&lt;p&lt;1：欠松弛，收敛变慢，但对某些非线性问题更稳定。</p>
+<p>收敛与否取决于系数矩阵。本例 \epsilon&gt;0，式 (19) 的系数矩阵（乘以 -1 后）对称正定，这时 Gauss–Seidel 型的 SOR 对 0&lt;p&lt;2 收敛（Ostrowski–Reich 定理 [19]）；而对任何矩阵，p\le0 或 p\ge2 时 SOR 都不收敛（Kahan 定理 [19]：迭代矩阵的谱半径不小于 |p-1|），p=0 时甚至根本不更新。最优值与网格有关：对常系数的一维问题，p_{\mathrm{opt}}=\dfrac{2}{1+\sin(\pi h)}，网格越密越接近 2。这个结果来自 Young 的 SOR 理论 [20]，推导也可见 [12, §4.2]。对本例的变系数 \epsilon=1+x，这个公式只是近似最优：它给出 1.88402，直接计算 SOR 迭代矩阵的谱半径得到的最优值约为 1.8847，两者所需的迭代步数相差无几。</p>
+<p>注意更新次序。 上述 0&lt;p&lt;2 的收敛结论针对对称正定系统中逐点使用新值的 SOR。全部采用旧值是加权 Jacobi，照搬同一个超松弛参数可能发散。</p>
+<p>数值实验 何时应该停止迭代？</p>
+<p>用三对角方程组的直接解作参照，记录每轮迭代的最大节点误差。再设想直接解未知，只能计算离散残差 r=b-A\phi^{(k)}。因 A(\phi_h-\phi^{(k)})=r，误差还取决于 A^{-1}，小残差在病态问题中未必意味着小误差。</p>
+<p>配套程序 · relaxation_poisson_1d.py</p>
+<p>迭代误差与离散误差。 图 11 中的误差是相对于离散方程 (19) 的精确解（直接解三对角方程组得到）计算的，衡量的是迭代误差：迭代还差多少才能解出离散方程。离散方程的解与微分方程的精确解之间还有离散误差。本例的精确解为 \phi(x)=-x+\dfrac{\ln(1+x)}{\ln2}，N=50 时离散解的最大误差约为 2.9\times10^{-6}（N=100 时约 7.5\times10^{-7}，按 h^2 减小）。所以迭代误差降到 10^{-8} 时，总误差早已由离散误差主导，继续迭代并不能让结果更接近真实解。实际计算中，迭代的停止标准应当与离散误差相匹配。</p>
+<h3 id="从方程到变分形式">从方程到变分形式</h3>
+<p>参考：[4]。</p>
+<p>上面是“给定泛函 → 推出方程”。反过来，给定一个方程，如何找到对应的泛函？例如</p>
+<p>思路：方程乘以任意变分 \delta y 后积分，设法把每一项都写成“某个积分的变分”。</p>
+<p>只对 y(x) 变分，p(x)、q(x)、f(x) 不变：</p>
+<p>导数项分部积分，并利用端点固定 \delta y(x)\big|_{x=x_0}=\delta y(x)\big|_{x=x_1}=0：</p>
+<p>三项合起来：</p>
+<p>所以泛函形式为</p>
+<p>验证：对式 (23) 用 Euler–Lagrange 方程 (17)，\dfrac{\partial L}{\partial y}=-qy+f，\dfrac{\partial L}{\partial y&#x27;}=py&#x27;，得 -qy+f-(py&#x27;)&#x27;=0，正是式 (22)。</p>
+<p>驻值还是极小值？ 上面的推导只说明：式 (22) 的解使 J 的一阶变分为零，即 J 取驻值。是否为极小值，要看二阶变分 [15, 第 5 章]。令 y\to y+\eta，\eta(x_0)=\eta(x_1)=0。J 是二次泛函，展开是精确的：</p>
+<p>只有当二次型 \int\left(p\eta&#x27;^2-q\eta^2\right)\mathrm dx 对所有非零的 \eta 都为正（正定）时，解才是 J 的最小值点。例如 p&gt;0 且 q\le0 时显然正定；q 为常数时，正定的条件是 q 小于算子 -\frac{\mathrm d}{\mathrm dx}\left(p\frac{\mathrm d}{\mathrm dx}\right)（两端为零）的最低本征值，p 也为常数时即 q&lt;p\pi^2/(x_1-x_0)^2。</p>
+<p>反例：在 [0,1] 上取 p=1，q=2\pi^2，f=0，两端为零。边值问题 y&#x27;&#x27;+2\pi^2y=0 只有解 y=0（2\pi^2 不是本征值 n^2\pi^2），但</p>
+<p>J 根本没有最小值，y=0 只是它的一个鞍点。这时不能用“求最小值”的办法求解。</p>
+<p>与有限元方法的衔接：二次型正定时，有了泛函 (23)，就可以在一个有限维函数空间里找使 J 最小的函数，例如令 y\approx\sum_ia_iu_i(x)，对系数 a_i 求极值（Ritz 方法 [21]）。这正是《有限元方法》一章的出发点。二次型不正定时（例如练习 10 的 Helmholtz 方程，k^2 超过 -\nabla^2 的最低本征值），仍然可以令 \partial J/\partial a_i=0 求驻值，得到同样的线性方程组（Galerkin 方法 [22]；这两种方法的来历和联系见 [23]），只是系数矩阵不再正定，求解要更小心：例如上面的 SOR 就不再保证收敛。</p>
+<p>本节要点 Euler–Lagrange 方程 (17)：泛函 \int L(y,y&#x27;,x)\,\mathrm dx 取驻值的条件；L 不显含 x 时有首次积分（Beltrami 恒等式）。 最速降线是摆线。 从泛函离散得到的差分格式 (19) 自动把系数放在半格点上，矩阵对称。 松弛法：Jacobi → Gauss–Seidel → SOR，收敛逐级加快；最优超松弛因子接近 2。 方程 → 泛函：乘以 \delta y 积分，并把每一项写成变分。得到的是驻值条件；只有二次型正定时，解才是泛函的最小值点，这是 Ritz 方法的前提。 迭代误差（相对离散解）与离散误差（离散解相对真实解）要分开看，迭代精度不必远高于离散精度。</p>
+<h3 id="练习-3">练习</h3>
+<p>10. 写出方程 \nabla^2u(\vec r)+k^2u(\vec r)=-\rho(\vec r)（\vec r\in V，边界 \Sigma 上 u=f(\Sigma)）对应的泛函。 11. 写出 y&#x27;&#x27;+y=x（两端固定）对应的泛函。 12. 光在折射率 n(y) 随高度变化的介质中传播，所用时间正比于 \int n(y)\sqrt{1+y&#x27;^2}\,\mathrm dx（Fermat 原理）。用 Beltrami 恒等式证明 Snell 定律 n\sin\theta= 常数，其中 \theta 为光线与竖直方向（分层界面的法线）的夹角。 13. 运行 relaxation_poisson_1d.py，分别取 p=1.95 和 p=1.99，收敛是变快还是变慢？把 N 加倍后，p_{\mathrm{opt}} 和所需迭代步数如何变化？</p>
+<p>10. J[u]=\displaystyle\int_V\left\{\frac12\left[(\nabla u)^2-k^2u^2\right]-\rho u\right\}\mathrm d\vec r。验证：\dfrac{\partial L}{\partial u}=-k^2u-\rho，\nabla\cdot\dfrac{\partial L}{\partial(\nabla u)}=\nabla^2u，Euler–Lagrange 方程 -k^2u-\rho-\nabla^2u=0，即原方程。注意 J 的二次部分 \frac12\int\left[(\nabla\eta)^2-k^2\eta^2\right]\mathrm d\vec r 在 k^2 大于 -\nabla^2（边界上为零）的最低本征值时是不定的，此时原方程的解只是 J 的驻点，不是最小值点。 11. 与式 (22) 对比：p=1，q=1，f=x。由式 (23)，J[y]=\displaystyle\int\left[\frac12\left(y&#x27;^2-y^2\right)+xy\right]\mathrm dx。 12. L=n(y)\sqrt{1+y&#x27;^2} 不显含 x，L-y&#x27;L_{y&#x27;}=\dfrac{n(y)}{\sqrt{1+y&#x27;^2}}= 常数。y&#x27;=\cot\theta（\theta 是光线与竖直方向的夹角），\dfrac{1}{\sqrt{1+y&#x27;^2}}=\sin\theta，所以 n\sin\theta= 常数。 13. 两者都比 p_{\mathrm{opt}}\approx1.88 时慢：误差降到 10^{-8}，p_{\mathrm{opt}} 需要约 166 步，p=1.95 约 300 步，p=1.99 约 1500 步。p 越接近 2，误差下降越不单调、越慢。N 从 50 加倍到 100 时，p_{\mathrm{opt}}=\frac{2}{1+\sin\pi h} 从 1.88 增大到 1.94；采用近似最优参数时，SOR 的步数约加倍（166 → 328），而 Gauss–Seidel 的步数约变为 4 倍（约 4300 → 16700）。也就是说，SOR 的步数与 N 成正比，Gauss–Seidel 与 N^2 成正比。</p>
+<p>再看最初的两幅图。若关心弦发出哪些频率，最有用的是模态展开。若知道金属丝在何时何处受热，想求温度随时间的变化，可以把各次热输入的响应叠加起来。若材料不均匀，目标是求稳态温度，还可以从局部热流平衡建立离散方程。动手前先说清楚已知什么、要求什么，往往比先挑一个算法更有帮助。</p>
+<h2 id="自测与拓展">自测与拓展</h2>
+<p>1. 对固定端均匀弦，若张力增至四倍、线密度不变，哪些振型会改变？用频率与张力的平方根关系核对。 2. 保持热核算例的空间步长不变，扩大计算区间。若峰值变化远小于图 8 的差值，下一步应改变哪个离散参数？每次只改一个参数并记录最大差值。 3. 令一维静电问题的两端都绝缘，而内部电荷密度始终为正。先从通量守恒判断是否有稳态解，再解释为何迭代难以收敛。</p>
+<h2 id="附录-配套程序">附录 配套程序</h2>
+<p>下表链接到独立的 Python 文件。保留解压后的目录结构，运行时可另选空目录保存数据，避免同名结果互相覆盖。</p>
+<p>本章的计算程序位于本章程序目录，依赖 NumPy 2.0 或以上版本（brachistochrone.py 还用到 SciPy），直接运行即可。</p>
+<p>| 文件 | 内容 | 对应正文 | |---|---|---| | string_modes.py | 简正模、拨弦的 Fourier 级数解 | 图 3、图 4，练习 3 | | string_variable_density.py | 有限差分矩阵法求变密度弦的本征频率与振型 | 图 6，练习 6 | | heat_kernel.py | 热核；Duhamel 积分与 Crank–Nicolson 差分解的对比 | 图 7、图 8，练习 9 | | brachistochrone.py | 直线、圆弧、摆线的下滑时间 | 图 10 | | relaxation_poisson_1d.py | Jacobi、Gauss–Seidel、SOR 迭代的收敛对比 | 图 11，练习 13 |</p>
+<p>运行说明与实验索引 · 综合实验与绘图程序 调用各章的计算模块，需要 NumPy、SciPy 和 Matplotlib。直接运行会依次复算各章的代表性结果，并将配图写入课程图片目录。</p>
+<h2 id="参考文献">参考文献</h2>
+<p>[1] R. Courant, D. Hilbert. Methods of Mathematical Physics, Vol. I. New York: Interscience, 1953；Wiley Classics Library 重印，1989. ——第 II 章 Fourier 级数，第 IV 章变分法，第 V–VI 章弦振动与本征值问题。</p>
+<p>[2] R. Courant, D. Hilbert. Methods of Mathematical Physics, Vol. II: Partial Differential Equations. New York: Interscience, 1962；Wiley Classics Library 重印，1989. ——偏微分方程的经典论述，包括 Duhamel 原理。</p>
+<p>[3] 陆金甫，关治.《偏微分方程数值解法》（第 2 版）. 北京：清华大学出版社，2004. ——第 5 章椭圆型方程的差分方法，第 7 章数学物理方程的变分原理。</p>
+<p>[4] 吴崇试.《数学物理方法》（第 2 版）. 北京：北京大学出版社，2003. ——“从方程到变分形式”一节的主要参考。</p>
+<p>[5] J. D. Jackson. Classical Electrodynamics, 3rd ed. New York: Wiley, 1999. ——§1.7–1.13 Poisson 方程、格林函数、静电能、变分表述与松弛法；§4.7 介质中的静电能；§6.3–6.5 Lorenz 规范、波动方程的格林函数与推迟解。</p>
+<p>[6] M. Maggiore. Gravitational Waves, Vol. 1: Theory and Experiments. Oxford: Oxford University Press, 2007. doi:10.1093/acprof:oso/9780198570745.001.0001. ——§1.1 线性化理论，第 3 章线性化理论中引力波的产生（§3.3 质量四极辐射）。</p>
+<p>[7] W. A. Strauss. Partial Differential Equations: An Introduction, 2nd ed. Hoboken: Wiley, 2008. ——入门教材：§1.6 方程分类，§2.4、§3.3–3.4 热核与有源问题，第 5 章 Fourier 级数及其收敛，§9.4–9.5 Schrödinger 方程与氢原子，第 11 章一般本征值问题，§12.1 分布与弱解。</p>
+<p>[8] L. D. Landau, E. M. Lifshitz. Fluid Mechanics, 2nd ed.（Course of Theoretical Physics, Vol. 6）. J. B. Sykes, W. H. Reid 译. Oxford: Pergamon, 1987. ——§10 不可压缩流体，§15 粘性流体的运动方程（含第二粘滞系数）。</p>
+<p>[9] C. L. Fefferman. Existence and smoothness of the Navier–Stokes equation. 见 J. Carlson, A. Jaffe, A. Wiles (eds.), The Millennium Prize Problems. Cambridge, MA: Clay Mathematics Institute；Providence: American Mathematical Society, 2006, 第 57 页起. ——不可压缩 Navier–Stokes 方程的标准数学表述。</p>
+<p>[10] G. B. Arfken, H. J. Weber, F. E. Harris. Mathematical Methods for Physicists: A Comprehensive Guide, 7th ed. Amsterdam: Academic Press (Elsevier), 2013. ——第 8 章 Sturm–Liouville 理论，第 10 章格林函数，第 19 章 Fourier 级数，第 22 章变分法。</p>
+<p>[11] D. J. Griffiths, D. F. Schroeter. Introduction to Quantum Mechanics, 3rd ed. Cambridge: Cambridge University Press, 2018. doi:10.1017/9781316995433. ——§4.1 球坐标中的 Schrödinger 方程，§4.2 氢原子。</p>
+<p>[12] R. J. LeVeque. Finite Difference Methods for Ordinary and Partial Differential Equations: Steady-State and Time-Dependent Problems. Philadelphia: SIAM, 2007. ——§2.10 一维离散 Laplace 算子的本征值，第 4 章 Jacobi、Gauss–Seidel 与 SOR 迭代。</p>
+<p>[13] J. Crank, P. Nicolson. A practical method for numerical evaluation of solutions of partial differential equations of the heat-conduction type. Proceedings of the Cambridge Philosophical Society, 1947, 43(1): 50–67. doi:10.1017/S0305004100023197. ——Crank–Nicolson 格式的原始论文。</p>
+<p>[14] W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery. Numerical Recipes: The Art of Scientific Computing, 3rd ed. Cambridge: Cambridge University Press, 2007. ——§2.4 三对角方程组，§20.2 扩散型初值问题，§20.5 边值问题的松弛法。</p>
+<p>[15] I. M. Gelfand, S. V. Fomin. Calculus of Variations. R. A. Silverman 译. Englewood Cliffs: Prentice-Hall, 1963（Dover 有重印本）. ——第 1 章 Euler–Lagrange 方程，第 5 章二阶变分与弱极值的充分条件。</p>
+<p>[16] Johann Bernoulli. Problema novum ad cujus solutionem Mathematici invitantur. Acta Eruditorum, 1696 年 6 月: 269. ——最速降线问题的原始征解。</p>
+<p>[17] H. J. Sussmann, J. C. Willems. 300 years of optimal control: from the brachystochrone to the maximum principle. IEEE Control Systems Magazine, 1997, 17(3): 32–44. ——从最速降线到最优控制的历史综述。</p>
+<p>[18] S. V. Patankar. Numerical Heat Transfer and Fluid Flow. Washington: Hemisphere, 1980. ——第 4 章“The Interface Conductivity”一节：界面上用调和平均的理由。</p>
+<p>[19] R. S. Varga. Matrix Iterative Analysis, 2nd ed.（Springer Series in Computational Mathematics, Vol. 27）. Berlin: Springer, 2000. doi:10.1007/978-3-642-05156-2. ——迭代法收敛理论，包括 Ostrowski–Reich 定理、Kahan 定理和 SOR 的最优参数。</p>
+<p>[20] D. M. Young. Iterative methods for solving partial difference equations of elliptic type. Transactions of the American Mathematical Society, 1954, 76: 92–111. doi:10.1090/S0002-9947-1954-0059635-7. ——SOR 方法及其最优参数理论的奠基论文。</p>
+<p>[21] W. Ritz. Über eine neue Methode zur Lösung gewisser Variationsprobleme der mathematischen Physik. Journal für die reine und angewandte Mathematik, 1909, 135: 1–61. doi:10.1515/crll.1909.135.1. ——Ritz 方法的原始论文。</p>
+<p>[22] B. G. Galerkin. Rods and plates. Series occurring in various questions concerning the elastic equilibrium of rods and plates（俄文）. Vestnik Inzhenerov（工程师通报）, 1915, 19: 897–908. ——Galerkin 方法的原始论文。</p>
+<p>[23] M. J. Gander, G. Wanner. From Euler, Ritz, and Galerkin to modern computing. SIAM Review, 2012, 54(4): 627–666. doi:10.1137/100804036. ——Ritz 方法与 Galerkin 方法的历史与联系，可读性很好。</p>
+<p>下载全套实验程序与数据（ZIP）</p></article><aside id="outline" class="outline" aria-label="本页目录" hidden><p class="eyebrow">本页目录</p><nav id="toc" aria-label="章节导航"></nav></aside></div>
+      <nav id="pager" class="pager" aria-label="上一篇与下一篇" hidden></nav>
+    </section>
+    <noscript><p>在线阅读需要启用 JavaScript。你也可以<a href="https://github.com/phyytang/phyytang.github.io/tree/main/materials">在 GitHub 上查看讲义</a>。</p></noscript>
+  </main>
+  <button id="to-top" class="to-top" type="button" hidden aria-label="回到顶部">↑</button>
+  <footer class="site-footer wrap">
+    <div class="footer-meta"><span>© Yong Tang · 讲义采用 <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 许可（第三方素材除外）</span><a href="../../../teaching/?note=materials/copyright.md">版权与使用说明</a></div>
+  </footer>
+</body>
+</html>

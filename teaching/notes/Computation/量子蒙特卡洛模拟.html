@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="如果请你估计一片形状复杂的湖泊占地图面积的几成，可以在地图上均匀撒一把细沙，数一数有多大比例的沙粒落在湖面上。湖岸越曲折，沿着边界逐段求面积越费力，判断一个点是否落在水里却仍然很简单。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://phyytang.github.io/teaching/notes/Computation/%E9%87%8F%E5%AD%90%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%A8%A1%E6%8B%9F.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="量子蒙特卡洛模拟 · 计算物理">
+  <meta property="og:description" content="如果请你估计一片形状复杂的湖泊占地图面积的几成，可以在地图上均匀撒一把细沙，数一数有多大比例的沙粒落在湖面上。湖岸越曲折，沿着边界逐段求面积越费力，判断一个点是否落在水里却仍然很简单。">
+  <meta property="og:url" content="https://phyytang.github.io/teaching/notes/Computation/%E9%87%8F%E5%AD%90%E8%92%99%E7%89%B9%E5%8D%A1%E6%B4%9B%E6%A8%A1%E6%8B%9F.html">
+  <meta property="og:site_name" content="phyytang · 课程与讲义">
+  <title>量子蒙特卡洛模拟 · 计算物理 · phyytang</title>
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="../../../vendor/katex/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../assets/site.css?v=2b6cc640f749">
+  <script defer src="../../../vendor/marked/lib/marked.umd.js"></script>
+  <script defer src="../../../vendor/dompurify/dist/purify.min.js"></script>
+  <script defer src="../../../vendor/katex/dist/katex.min.js"></script>
+  <script defer src="../../../assets/site.js?v=de40e58148fc"></script>
+  <script defer src="../../../assets/visits.js?v=7fd897b610da"></script>
+</head>
+<body data-root="../../../" data-note="materials/Computation/量子蒙特卡洛模拟.md">
+  <a class="skip-link" href="#main">跳转到正文</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../../../teaching/"><span class="brand-mark" aria-hidden="true">p.</span> phyytang <span class="brand-divider">/</span> 教学</a>
+    <nav aria-label="主导航"><a href="../../../">个人主页</a><a href="../../../teaching/">课程目录</a></nav>
+  </header>
+  <main id="main" class="wrap">
+    
+    <section id="reader" aria-label="讲义阅读">
+      <div class="reader-toolbar"><a id="reader-back" href="../../../teaching/courses/computational-physics/">← 计算物理目录</a><button id="toc-toggle" class="toc-toggle" type="button" hidden aria-expanded="false" aria-controls="outline">本页目录</button></div>
+      <p id="note-meta" class="note-meta" hidden></p>
+      <p id="reader-status" role="status" hidden></p>
+      <div class="reading-layout"><article id="note" class="markdown-body" aria-label="讲义正文" data-prerendered><h1 id="量子蒙特卡洛模拟">量子蒙特卡洛模拟</h1>
+<p>如果请你估计一片形状复杂的湖泊占地图面积的几成，可以在地图上均匀撒一把细沙，数一数有多大比例的沙粒落在湖面上。湖岸越曲折，沿着边界逐段求面积越费力，判断一个点是否落在水里却仍然很简单。</p>
+<p>到了量子多体问题，一个“点”代表所有粒子的一整套位置，一次判断也变成了一次波函数或能量计算。接下来的问题是，怎样选择这些点，才能让有限次数的计算尽可能有用？我们会从一个可以精确积分的例子出发，最后回到一个看似反常的现象。粒子仍在随机行走，算出的能量却可以完全没有统计涨落。</p>
+<p>主要参考书与综述：Pang,《An Introduction to Computational Physics》[1]；Thijssen,《Computational Physics》[2]；Foulkes, Mitas, Needs &amp; Rajagopal, Quantum Monte Carlo simulations of solids, Rev. Mod. Phys. 73, 33 (2001) [3]。经典 Monte Carlo 方法可进一步参考 Newman &amp; Barkema [4]、Landau &amp; Binder [5]；量子蒙卡的系统教材可参考 Becca &amp; Sorella [6]。正文中方括号里的数字是文末“参考文献”的编号，点击可跳转。</p>
+<h2 id="导读">导读</h2>
+<h3 id="学习目标">学习目标</h3>
+<p>学完本章，你应当能够：</p>
+<p>说明 Monte Carlo（MC）积分的误差为什么按 1/\sqrt M 减小，以及它在高维积分中的优势； 理解重要性抽样的思想，会用反函数法抽样简单的分布； 写出 Metropolis 算法，证明它满足细致平衡；区分细致平衡与遍历性；会用分块法估计相关样本的统计误差，并检查误差估计是否可靠； 用 Metropolis 方法模拟二维 Ising 模型，并与 Onsager 精确解比较； 理解变分量子蒙卡（VMC）：试探波函数、局域能量、变分原理与零方差性质； 理解扩散（格林函数）量子蒙卡（DMC）：虚时演化、漂移–扩散–分支，以及费米子的符号问题。</p>
+<h3 id="先修知识">先修知识</h3>
+<p>概率论：概率密度、期望、方差、中心极限定理； 统计力学：正则系综、配分函数； 量子力学：Schrödinger 方程、变分原理、氢原子； 会运行简单的 Python 程序（NumPy）。</p>
+<h3 id="如何使用本讲义">如何使用本讲义</h3>
+<p>先学会区分抽样分布和被平均的量，再读 Ising 模型与氢原子。两例都弄清后，再看虚时演化怎样引入扩散和分支，初读可以略过费米子符号问题。</p>
+<p>推导和练习答案可以展开阅读。配套程序与图表的对应关系列在文末，建议先写下自己的预测，再与计算结果比较。</p>
+<h3 id="本章路线图">本章路线图</h3>
+<h2 id="monte-carlo-模拟回顾">Monte Carlo 模拟回顾</h2>
+<h3 id="抽样和积分">抽样和积分</h3>
+<p>为什么：量子多体问题和统计物理中的平均值都是高维积分。N 个粒子的体系有 3N 个坐标，即使 N=100，在每个方向上只取 10 个格点也需要 10^{300} 个点——格点求积完全不可行。随机抽样的误差按 M^{-1/2} 减小，这个幂指数不显含维数（但前因子 \sigma、每个样本的计算量，以及后面 Markov 链的混合时间，仍可能随维数变差）。“Monte Carlo 方法”这个名称和最早的系统论述见 Metropolis 与 Ulam 的文章 [7]；MC 积分与方差缩减技巧的系统介绍见 Kalos &amp; Whitlock [8]。</p>
+<p>考虑一维积分（Sampling and Integration）</p>
+<p>通常的做法是把 [0,1] 分成 M 等份，在格点 x_0=0,\ x_1,\ \cdots,\ x_M=1 上求和（矩形、梯形或 Simpson 公式）。但我们也可以在 [0,1] 中均匀随机抽样 M 个点 (x_1,x_2,\cdots,x_M)：</p>
+<p>x_n 相互独立、在 [0,1] 上均匀分布，所以 f(x_n) 是独立同分布的随机变量，期望为 \langle f\rangle=\int_0^1f\,\mathrm dx=S，方差为 \sigma_f^2=\int_0^1f^2\,\mathrm dx-S^2。</p>
+<p>M 个独立变量的平均值 S_M 的期望仍是 S，方差为</p>
+<p>由中心极限定理，M 较大时 S_M 近似服从以 S 为中心、标准差 \sigma_f/\sqrt M 的正态分布：约 68% 的情况下 |S_M-S|&lt;\sigma_f/\sqrt M。实际计算中 \sigma_f 用样本方差估计，因此一次计算同时给出结果和它的误差棒。</p>
+<p>与格点求积比较：d 维空间中用 M 个格点，每个方向只有 M^{1/d} 个点，步长 h\propto M^{-1/d}；对足够光滑的被积函数，张量积梯形公式误差 \propto h^2\propto M^{-2/d}。MC 的误差 \propto M^{-1/2}，幂指数与 d 无关，所以就渐近幂次而言，d&gt;4 时 MC 比梯形公式收敛得快。</p>
+<p>这只是与一种特定格点公式的比较，不是普遍的分界：换成 Simpson 公式（误差 \propto M^{-4/d}），分界变为 d&gt;8；被积函数不光滑时，格点公式的阶数会降低；而 MC 的前因子 \sigma_f 也可能随 d 增大。不过维数很高时，格点法连最粗的网格都放不下，MC 几乎是唯一可行的方法 [8]。</p>
+<p>误差 \propto1/\sqrt M 收敛很慢：要把误差减小 10 倍，样本数要增加 100 倍。能改进的只有前因子 \sigma_f——这正是下面重要性抽样的出发点。</p>
+<p>回到湖泊的例子。假如地图很大，湖只占万分之一，撒一万粒沙子也平均只有一粒落在水里。大多数判断虽然都做对了，却几乎没有帮助我们描出湖的面积。自然会想到在湖附近多撒一些。此时若仍用落在湖里的粒子数直接除以总数，结果就会偏大。重要性抽样要同时解决这两件事，让点更多地出现在贡献大的区域，同时抵消人为改变抽样密度带来的偏差。</p>
+<h3 id="重要性抽样">重要性抽样</h3>
+<p>有没有办法能提高准确度？可以从一个现象入手：如果被积函数在定义域中是常数，那么只需随机抽样一个点就够了，而且结果精确（\sigma_f=0）。因此，应设法让“被平均的量”尽可能接近常数。</p>
+<p>考虑 3N 个变量 \vec R=(\vec r_1,\vec r_2,\cdots,\vec r_N) 的积分</p>
+<p>重要性抽样（importance sampling）：如果能找到一个分布函数 W(\vec R)，它与 F(\vec R) 具有类似的结构（F 大的地方 W 也大），就把积分改写成</p>
+<p>W(\vec R) 看成概率密度。按 W 抽样得到 \vec R_1,\cdots,\vec R_M，则</p>
+<p>当 W 与 F 越接近成比例，G=F/W 越接近常数，\sigma_G 越小；若 F\ge0 且 W=F/S，则 \sigma_G=0。当然这需要事先知道 S，所以实际上只能选一个“形状相近、又容易抽样”的 W。</p>
+<p>适用条件：(i) W 必须覆盖被积函数的非零区域——凡是 F(\vec R)\ne0 的地方都要有 W(\vec R)&gt;0，否则那部分积分永远抽不到，结果有偏；(ii) \int F^2/W\,\mathrm d\vec R 必须有限，否则 \sigma_G=\infty：估计值虽然仍会收敛，但不再按 \sigma_G/\sqrt M 收敛，算出的“误差棒”也没有意义。W 的尾部比 F 衰减得更快时最容易出这种问题 [8]。</p>
+<p>例：S=\displaystyle\int_0^3\frac{2}{\sqrt\pi}e^{-x^2}\,\mathrm dx=\mathrm{erf}(3)\approx0.99998。</p>
+<p>均匀抽样：W=1/3，\sigma_G=1.18； 重要性抽样：W(x)=e^{-x}/(1-e^{-3})，它和被积函数一样单调衰减，\sigma_G=0.434。</p>
+<p>误差前因子减小到约 1/2.7，达到同样精度所需的样本数减少到约 1/7.4（图 2）。</p>
+<p>设 u 在 [0,1] 上均匀分布，C(x)=\int_0^xW(x&#x27;)\,\mathrm dx&#x27; 是 W 的累积分布函数。令 x=C^{-1}(u)，则</p>
+<p>所以 x 的分布正是 W。对 W(x)=e^{-x}/Z（0\le x\le3，Z=1-e^{-3}）：C(x)=(1-e^{-x})/Z，解 C(x)=u 得</p>
+<p>反函数法要求能写出并反解 C(x)，只适用于简单的低维分布。高维、形式复杂、甚至归一化常数未知的分布要用下面的 Metropolis 算法。</p>
+<p>数值实验 一次计算更接近真值就代表抽样方法更好吗？</p>
+<p>固定 M=10^5，均匀抽样和截断指数抽样的标准误预计分别约为 0.0037 和 0.0014。用不同的随机种子重复，比较估计值在多次运行间的标准差。单次结果可能恰巧更接近真值，重复实验中的离散程度才适合检验方差缩减。</p>
+<p>配套程序 · mc_integration.py</p>
+<p>前面假定我们能从选定的分布里抽到点。现在把难度提高一点。假设给出两个构型时，很容易比较哪个更可能出现，却不知道所有构型的权重加起来是多少。能否只靠这种局部比较，逐步产生具有正确长期分布的样本？Metropolis 算法正是从这里出发的。</p>
+<h3 id="metropolis-算法">Metropolis 算法</h3>
+<p>在统计物理和量子力学中，我们要计算的总是某种加权平均</p>
+<p>例如正则系综中</p>
+<p>W 本身就是最自然的重要性抽样分布：玻尔兹曼因子使得只有相空间中很小一部分区域对积分有贡献。困难在于 W 是 3N 维的，分母（配分函数）也无法计算，不能用反函数法直接抽样。</p>
+<p>Metropolis 算法 [9] 的思路：不再独立地抽取每个点，而是构造一个 Markov 链 \vec R_1\to\vec R_2\to\cdots，每一步只依赖上一步；设计转移概率 T(\vec R\to\vec R&#x27;)，使链在长时间后的分布正好是 W。一个充分条件是细致平衡（detailed balance）：</p>
+<p>Metropolis 把转移分成两步：先以对称的概率提出一个试探点 \vec R&#x27;（例如在 \vec R 附近的小立方体中均匀抽取），再以概率</p>
+<p>接受它。实现时产生 [0,1] 中的均匀随机数 w_i：若 W(\vec R&#x27;)/W(\vec R)\ge w_i 则接受，\vec R_{n+1}=\vec R&#x27;；否则拒绝，\vec R_{n+1}=\vec R_n（原来的点要再记录一次）。比值大于 1（走向概率更大的区域）时总是接受。</p>
+<p>最后得到一串点 \vec R_1,\vec R_2,\cdots,\vec R_M，</p>
+<p>注意式 (4) 中只出现比值 W(\vec R&#x27;)/W(\vec R)：归一化常数（配分函数）自动消去，这是 Metropolis 方法能用于统计物理的关键。</p>
+<p>设提出试探点的概率对称：g(\vec R\to\vec R&#x27;)=g(\vec R&#x27;\to\vec R)。对 \vec R&#x27;\neq\vec R，转移概率为 T(\vec R\to\vec R&#x27;)=g(\vec R\to\vec R&#x27;)\,p(\vec R\to\vec R&#x27;)。不妨设 W(\vec R&#x27;)\le W(\vec R)，则</p>
+<p>于是</p>
+<p>W(\vec R&#x27;)&gt;W(\vec R) 的情形同理。对细致平衡式两边关于 \vec R 积分（或求和），得 \int W(\vec R)T(\vec R\to\vec R&#x27;)\,\mathrm d\vec R=W(\vec R&#x27;)，即 W 是 Markov 链的稳态分布。</p>
+<p>但细致平衡只保证 W 是一个稳态分布，并不保证链会收敛到它。还需要：</p>
+<p>不可约（irreducible）：从任一状态出发，都能以正的概率（经过若干步）到达任一状态。否则状态空间分裂成互不连通的部分，稳态分布不唯一，结果取决于初态。有限状态空间中这就够了；连续空间还需要一些技术条件（如 Harris 常返），通常的 Metropolis 算法一般都满足。</p>
+<p>在这些条件下，时间平均 \frac1M\sum_iA(\vec R_i)\to\langle A\rangle（Markov 链的遍历定理 [10, 11]），这正是 MC 估计所需要的。若还要求第 n 步的分布本身收敛到 W，还需要非周期。周期链（例如在两个状态之间来回跳）的时间平均仍可能正确，但分布不收敛。“能从任一点到达任一点”只是不可约，不能排除周期性。</p>
+<p>Ising 模型一节有一个具体的反例：每个子格的更新都满足细致平衡，链却是可约的，从某些初态出发永远到不了平衡。</p>
+<p>实际使用中的三个要点：</p>
+<p>1. 平衡（热化）：初始点一般不在 W 的主要区域，开头的若干步要丢弃，不计入平均。 2. 步长与接受率：试探步长 h 太小，几乎总被接受但走得很慢；太大，几乎总被拒绝。经验上把接受率调到 30%–60%。 3. 自关联与误差估计：当样本间的累计自关联为正时，直接用 \sigma/\sqrt M 会低估误差。常用分块法（binning）[12]：把 M 个样本分成 n_b 块，每块长 b，误差取块平均的标准差 \sigma_{\text{块}}/\sqrt{n_b}。只有块长远大于自关联时间时，块平均才近似独立，所以块数不能事先随便固定：要画出误差估计随块长 b 的变化，确认它已经到达平台（图 5）。由平台值还可以估计积分自关联时间 \tau_{\rm int}\approx\frac12\left(\text{平台误差}/\text{朴素误差}\right)^2 [4, 5]。以下未另作说明的误差棒表示一倍标准误（在近似高斯且偏差可忽略时对应约 68% 的覆盖率）：把许多数据点与精确值比较时，约 1/3 的点超出一倍误差棒、约 5% 超出两倍误差棒都是正常的。</p>
+<p>本节要点 MC 积分误差 \sigma/\sqrt M，幂指数不显含维数；重要性抽样通过减小 \sigma 提高效率，要求 W 覆盖 F 的非零区域、\int F^2/W 有限。 Metropolis：对称试探 + 以 \min(1,W&#x27;/W) 接受，满足细致平衡，稳态分布为 W；只需要比值，不需要归一化。细致平衡不保证收敛，还需要不可约（遍历）。 丢弃平衡前的样本；调节步长；用分块法估计相关样本的误差，并检查误差随块长是否到达平台。</p>
+<p>有一个容易在实现时漏掉的细节。若连续三次提议都被拒绝，系统便在原位置多停留了三步。求时间平均时，这三步也要计入。同一个位置出现多次，正是它占据较大统计权重的一种方式。若只保留成功跳转后的构型，一般就改变了抽样分布。另一方面，这些重复记录也提醒我们，写下四行数据并不等于获得了四份独立信息。</p>
+<h3 id="练习">练习</h3>
+<p>1. MC 积分要把误差减小到原来的 1/10，样本数要增加多少倍？用梯形公式在 d 维空间求积，误差 \propto h^2，维数 d 多大时 MC 更有利？ 2. 在上面的例子中，均匀抽样和重要性抽样分别需要多少个样本，才能使统计误差达到 10^{-3}？ 3. 一个 Markov 链的接受率为 100%，是否说明抽样效率很高？ 4. 若试探移动不对称，例如 x&#x27;=x+\delta+h(2\alpha-1)，总向右偏移 \delta，仍以 \min(1,W&#x27;/W) 接受会怎样？如何修正？</p>
+<p>1. 100 倍。梯形公式误差 \propto M^{-2/d}，MC 误差 \propto M^{-1/2}，当 2/d4 时 MC 的渐近收敛更快。这只是幂次的比较：与 Simpson 公式（\propto M^{-4/d}）比较分界是 d&gt;8，实际的优劣还取决于前因子。 2. M=(\sigma_G/10^{-3})^2：均匀抽样 1.18^2\times10^6\approx1.4\times10^6；重要性抽样 0.434^2\times10^6\approx1.9\times10^5。 3. 不一定。接受率接近 100% 通常是因为步长太小，链在原地附近缓慢移动，样本高度相关，有效独立样本很少。 4. 提出 x\to x&#x27; 与 x&#x27;\to x 的概率 g 不再相等，证明中的 g 不能消去，细致平衡被破坏，抽样分布会整体右移。修正方法（Metropolis–Hastings [13]）：接受概率改为 p=\min\left(1,\dfrac{W(x&#x27;)\,g(x&#x27;\to x)}{W(x)\,g(x\to x&#x27;)}\right)。扩散蒙卡中带漂移的移动（式 (16)）就是这样处理的。</p>
+<h2 id="统计物理的应用">统计物理的应用</h2>
+<p>考虑正则系综，物理量 A 的平均值</p>
+<p>其中 Z=\displaystyle\int e^{-U(\vec R)/k_BT}\,\mathrm d\vec R 是位形配分函数，\vec R=(\vec r_1,\vec r_2,\cdots,\vec r_N)，\vec R_i 是按 W 用 Metropolis 方法产生的位形。</p>
+<p>为什么只对坐标积分？因为经典体系中动能部分与位置无关，可以解析地积出来。例如平均动能</p>
+<p>速度分量的各阶矩</p>
+<p>所以 MC 模拟只需对位形空间抽样；与分子动力学不同，它没有真实的时间，只给出平衡态性质。</p>
+<h3 id="算法实现">算法实现</h3>
+<p>对第 i 个粒子作试探移动：</p>
+<p>h_x、h_y、h_z 为各个方向的最大步长，\alpha_i、\beta_i、\gamma_i 为 [0,1] 中的均匀随机数，所以每个方向的位移在 [-h,h] 内均匀分布（对称试探）。这个点是否被接受取决于</p>
+<p>是否不小于随机数 w_i：p\ge w_i 接受，p0 时以概率 e^{-\Delta U/k_BT} 接受——热涨落使体系可以“爬坡”。</p>
+<p>可以每次更新所有粒子的位置，也可以只更新一个粒子的位置。单粒子移动更常用：\Delta U 只涉及被移动粒子与其他粒子的相互作用，朴素的实现要遍历其余 N-1 个粒子，计算量为 O(N)，而重新计算总能量是 O(N^2)。若势是短程的（有限截断半径）、密度固定，并用格子链表或邻居表查找邻居 [14]，每次尝试只涉及 O(1) 个邻居，计算量才是 O(1)。N 次单粒子尝试称为一个 MC 步（sweep）。</p>
+<p>在 Ising 模型中，一次提议可以小到只翻转一个自旋。想象这个自旋的近邻全部向上。若铁磁耦合使同向排列更有利，把中心从向上翻成向下就要付出能量。温度很低时，这种改变很少被接受。温度升高后，相同的能量代价就没有那么难以越过了。沿着这个思路读接受率公式，再去看不同温度下的自旋图，便能把一次局部更新同整片磁畴联系起来。</p>
+<h3 id="离散系统ising-模型">离散系统：Ising 模型</h3>
+<p>Ising 模型是研究相变最简单的模型。格点上的自旋 s_i=\pm1，</p>
+<p>\langle i,j\rangle 表示最近邻对（每对计一次），J&gt;0 为铁磁交换相互作用强度，B 为外场，格点数为 N。</p>
+<p>先区分单个自旋构型的每格点磁化强度与系综平均。</p>
+<p>\sigma 标记一个自旋构型，共 2^N 个。N=32\times32 时 2^{1024}\approx10^{308}，不可能逐一求和；平衡后按 W(\sigma)=e^{-H_\sigma/k_BT}/Z 产生 M 个构型，</p>
+<p>在零外场的有限体系中，反转全部自旋不改变能量。因此 \langle m\rangle=0，但正负构型对 \langle |m|\rangle 的贡献相加。下面先写出单自旋 Metropolis 规则，再讨论棋盘格并行更新时如何避免周期轨道。</p>
+<p>单自旋翻转：试探移动是把一个自旋 s_i\to-s_i。只有与 s_i 有关的项变化，</p>
+<p>以概率 \min(1,e^{-\Delta E/k_BT}) 接受。算法：</p>
+<p>1. 初始化自旋（全部向上，或随机）； 2. 依次（或随机）选取格点 i，按式 (7) 计算 \Delta E，按 Metropolis 规则决定是否翻转； 3. 每个 MC 步（N 次尝试）后记录 |m|、能量等；丢弃开头的平衡阶段； 4. 对不同温度重复。</p>
+<p>注（更新顺序）：随机选点可避免下文由固定扫描次序引起的周期，但仍要检查链的遍历性。按固定顺序扫描，或者像随附的采样程序那样把棋盘格同一种颜色的格点同时更新，都需要额外小心。同色格点互不相邻，它们的翻转互不影响——前提是周期格子的边长 L 为偶数，否则同色格点会跨过边界相邻。每个子格的更新各自满足细致平衡；“先黑格、再白格”的固定顺序组成的完整 sweep 保持 Boltzmann 分布不变（整体平衡，global balance [15]），但一般不满足细致平衡。若需要可逆的整步，可以用对称顺序（黑–白–黑）或每步随机选一个子格。更严重的问题见下面的“遍历性检查”。</p>
+<p>选择二维正方格子，是因为其热力学极限下有精确结果可供比较。三维简立方格子的临界温度约为 4.5115\,J/k_B，这里的数值来自高精度模拟 [16]。</p>
+<p>例：二维 Ising 模型（B=0，L\times L=32\times32，周期性边界，k_B=J=1）。二维正方格子的精确结果：临界温度 k_BT_c=2J/\ln(1+\sqrt2)\approx2.269J（Kramers–Wannier 对偶 [17]；Onsager 1944 年的严格解 [18]）；T&lt;T_c 时（L\to\infty）的自发磁化公式由 Onsager 1949 年在学术会议上宣布，杨振宁 1952 年发表了第一个推导 [19]：</p>
+<p>这里的自发磁化 m_{\rm sp} 要先取热力学极限，再使正的外场趋于零。有限格子在零场下常用 \langle|m|\rangle 与它比较。图 3 右侧的两条曲线分别取</p>
+<p>后者是零场线性响应。以下计算用对称性给出的 \langle m\rangle=0 评估它。</p>
+<p>程序用棋盘格热浴更新（原因见下面的“遍历性检查”），每个温度平衡 2000 个 MC 步、测量 2^{15}=32768 步，误差按块长 1024 步分块估计（块长的选取见图 5）。结果见图 3、图 4。</p>
+<p>从结果可以看到：</p>
+<p>T\le2.0 时 MC 结果与 Onsager–Yang 解吻合到 10^{-3} 以内（如 T=2.0：0.9115\pm0.0006，精确值 0.9113）；T=2.1、2.2 时偏差约 0.004–0.008，接近两倍误差棒，有限尺寸效应开始显现； T_c 附近有明显的有限尺寸效应：有限格子上的 \langle|m|\rangle 在 T_c 处不会降为零，在高温且相关长度远小于盒长时，\langle|m|\rangle 约为 N^{-1/2} 量级。临界区的长程关联使独立区域数大幅减少，不能直接套用这个估计；\chi_{|m|} 的峰位于 T\approx2.3，略高于 T_c，峰高随 L 增大而发散； 为什么用 |m|：零场下有限体系的严格平均 \langle m\rangle=0，只要模拟足够长，m 就会在正负之间翻转。但 TT_c 时它比 \chi 小（T=3.0 时 \chi_{|m|}\approx1.40，N\langle m^2\rangle/k_BT\approx3.85）。在有限尺寸标度中两者有相同的临界指数，但不是同一个量，不能直接等同； 误差棒要检查：图 5 给出 \langle|m|\rangle 的误差估计随块长的变化（2^{18} 步的长程运行）。T=2.0 时块长约 100 步就到达平台，\tau_{\rm int}\approx6 步；T=2.3 时直到块长约 1000 步才到达平台，\tau_{\rm int}\approx130 步，朴素误差 \sigma/\sqrt M 低估约 16 倍。这就是临界慢化 [4, 5]。若把块长固定在 100 步，在临界区就可能明显低估误差。</p>
+<p>看图 4 的单幅构型时，请再设想把所有自旋一起翻转。零外场下，近邻之间的相对方向没有变，能量完全相同，磁化强度却变了号。如果一条有限长度的链只在其中一类构型里徘徊，能量平均仍可能相当好看，带符号的磁化平均却会严重依赖初态。下面的反例正好可以检验这一点。</p>
+<h4 id="遍历性检查一个反例">遍历性检查：一个反例</h4>
+<p>设想采用最直接的 Metropolis 规则做棋盘格更新，并且总是接受 \Delta E\le0 的翻转。考虑偶数边长周期格子上的条纹态 s_{ij}=(-1)^j：每个自旋的四个近邻中两个向上、两个向下，局域场为零，\Delta E=0，翻转一定被接受。于是黑格全部翻转；翻转之后白格的近邻之和仍为零，白格也全部翻转——一个 sweep 后所有自旋反号，下一个 sweep 又回到原态。链确定性地在两个构型之间来回，永远到不了平衡，与温度无关。凡是局域场处处为零的构型都是这样，例如对角条纹 s_{ij}=(-1)^{\lfloor(i+j)/2\rfloor}（L 为 4 的倍数）。</p>
+<p>这个两态集合不仅出不去，而且进不来。整个 sweep 保持 Boltzmann 分布 \pi，而 \pi 处处为正。对一个闭集 A，平稳条件</p>
+<p>要求从 A 外流入 A 的概率为零。所以链是可约的，稳态分布不唯一——这就是“细致平衡 \ne 收敛”的具体例子。从全部向上的初态出发，链永远进不了这类集合。即使有限次模拟中的平均磁化与参考值很接近，也不能据此断定链具有遍历性。</p>
+<p>修复的办法是让每个格点的更新带有随机性：</p>
+<p>热浴（heat bath，也称 Gibbs 抽样；用于 Ising 模型时与 Glauber 动力学的翻转规则相同 [20, 4]）：不管当前状态，直接按条件分布重新抽取 s_i：</p>
+<p>它也满足细致平衡（练习 8）；h_i=0 时自动给出 1/2 的翻转概率。 每个格点以概率 1/2 才尝试 Metropolis 翻转。</p>
+<p>在有限格子、有限耦合和 T&gt;0 的条件下，热浴及随机跳过部分更新的规则都使子格内任意一组自旋有正概率翻转，其余自旋有正概率保持原状。因此链既不可约又非周期。</p>
+<p>数值实验 二维 Ising 模型的棋盘格热浴更新</p>
+<p>从条纹态出发，每个格点的局域场都为零。先预测一次更新的结果。直接 Metropolis 规则接受所有零能差翻转，热浴规则则以相同概率抽取两个方向。分别在 T=1.5,2.269,3.5 做 400 次完整扫描，每两次检查一次。确定性条纹轨道会 200 次回到初态，热浴算例中没有一次精确返回。低温下长时间停留在条纹附近属于慢弛豫，需和确定的二周期区分。</p>
+<p>测量时用偶数边长的周期格子，每更新一种颜色后重新计算另一种颜色的局域场。分别报告平衡步数、测量步数、块长与有效块数。</p>
+<p>配套程序 · ising_metropolis.py</p>
+<p>本节要点 正则系综平均 = 以玻尔兹曼因子为权重的 Metropolis 抽样，配分函数不必计算。 Ising 模型的单自旋翻转只需局部能量差，式 (7)。 二维 Ising：T&lt;T_c 与 Onsager–Yang 解吻合；T_c 附近有限尺寸效应明显，\chi_{|m|} 出现峰值；它与线性响应磁化率不是同一个量。 确定的更新顺序加上“\Delta E=0 必接受”可能破坏遍历性（条纹态反例）；热浴或随机化的 Metropolis 可以修复。数值吻合不能代替遍历性检查。 T_c 附近自关联时间很长（临界慢化），误差棒必须用分块曲线检查。</p>
+<h3 id="练习-1">练习</h3>
+<p>5. 由高斯积分验证 \langle v_x^4\rangle=3(k_BT/m)^2。 6. 二维正方格子、B=0 时，单自旋翻转的 \Delta E 可能取哪些值？在程序中如何避免每次都计算指数函数？ 7. 由图 3 估计：T=3.0 时 L=32 的 |m|\approx0.085。若改用 L=64，|m| 大约是多少？为什么？ 8. 证明热浴规则 P(s_i=+1)=e^{h_i/k_BT}/(e^{h_i/k_BT}+e^{-h_i/k_BT}) 满足细致平衡。用 ising_metropolis.py 中的全尝试棋盘格 Metropolis 规则 从条纹初态 s_{ij}=(-1)^j 出发，验证链每两步精确回到原态；再改用热浴。为什么“每个格点以概率 1/2 尝试翻转”的 Metropolis 也能修复这个问题？ 9. 用 blocking.py 中的分块统计方法画出 T=2.0 和 T=2.3 时能量 e 的误差随块长的变化，与图 5 中 \langle|m|\rangle 的结果比较，估计 \tau_{\rm int}。若 L 加倍，T_c 附近的 \tau_{\rm int} 大约增大多少倍？</p>
+<p>5. \langle v_x^4\rangle=\dfrac{\int v^4e^{-v^2/2a}\mathrm dv}{\int e^{-v^2/2a}\mathrm dv}=3a^2，a=k_BT/m（高斯分布的四阶矩是方差平方的 3 倍，即 (4-1)!!=3）。 6. 近邻之和 \sum s_j\in\{-4,-2,0,2,4\}，所以 \Delta E\in\{-8,-4,0,4,8\}J。只有 \Delta E=4J,8J 需要指数，可以在每个温度下预先算好 e^{-4J/k_BT} 和 e^{-8J/k_BT} 放在表中（T=2.269 时分别为 0.171 和 0.029）。 7. 高温下自旋关联长度有限，体系可看成许多独立区域之和，m 的涨落 \propto1/\sqrt N=1/L。L 加倍，|m| 约减半，约 0.042。只有 T&lt;T_c 时 |m| 才趋于有限值。 8. 固定其他自旋，记 \sigma_\pm 为只在 s_i=\pm1 上不同的两个构型，W(\sigma_\pm)\propto e^{\pm h_i/k_BT}（其余因子相同）。热浴的转移概率与当前的 s_i 无关：T(\sigma_\mp\to\sigma_\pm)=e^{\pm h_i/k_BT}/Z_i，Z_i=e^{h_i/k_BT}+e^{-h_i/k_BT}，所以 W(\sigma_-)T(\sigma_-\to\sigma_+)\propto e^{-h_i/k_BT}e^{h_i/k_BT}/Z_i=W(\sigma_+)T(\sigma_+\to\sigma_-)。条纹态 h_i=0，热浴以 1/2 的概率随机取向，确定性的循环被打破。以概率 1/2 尝试时，即使 \Delta E=0 必然接受，每个格点也有 1/2 的概率不动，子格中任意一组格点都可能被翻转，链变为不可约；提出概率 1/2 对正反两个方向相同，细致平衡仍成立。 9. 能量的 \tau_{\rm int} 比 |m| 的短（能量是局域量）。局域更新在 T_c 处 \tau\propto L^z，z\approx2.17 [21]，L 加倍约增大 4.5 倍。Swendsen–Wang [22]、Wolff [23] 等集团算法可以大大减小 z。</p>
+<p>把刚才的统计力学计算写在纸的左边。左栏是按玻尔兹曼权重抽取构型，再对观测量求平均。右边留给量子力学。波函数的模平方已经给出构型的相对概率，但哈密顿量里还有微分算符，不能直接当作一个数读出来。接下来的关键一步，是让算符先作用到试探波函数上，再构造每个采样点都能计算的局域能量。</p>
+<h2 id="变分量子蒙卡模拟">变分量子蒙卡模拟</h2>
+<p>变分量子蒙卡模拟（Variational Quantum Monte Carlo，VMC）。这一方法最早由 McMillan 用于液氦 [24]，Ceperley、Chester 和 Kalos 把它推广到费米子体系 [25]。</p>
+<p>为什么：多体 Schrödinger 方程无法直接求解，波函数是 3N 维函数，连存储都不可能。但如果给出一个带参数的试探波函数的解析形式，能量期望值就是一个 3N 维积分——正好是 MC 擅长的。</p>
+<p>N 个全同粒子的哈密顿量</p>
+<p>依次为动能、外势、相互作用势（通常球对称，只依赖 r_{ij}=|\vec r_i-\vec r_j|）。</p>
+<p>选择一个依赖参数 \{\alpha_j\} 的试探波函数 \Phi(\vec R;\alpha_j)，由变分原理</p>
+<p>把 \Phi 按 \mathcal H 的本征态 \{\psi_n\}（\mathcal H\psi_n=E_n\psi_n，E_0\le E_1\le\cdots）展开：\Phi=\sum_nc_n\psi_n。则</p>
+<p>等号当且仅当 \Phi 只含基态成分。所以任何试探波函数给出的能量都是基态能量的上界，能量越低，试探波函数越好。</p>
+<p>把能量写成适合 MC 计算的形式：</p>
+<p>其中</p>
+<p>用 Metropolis 方法按 W\propto|\Phi|^2 产生构型 \vec R_1,\cdots,\vec R_M（同样只需要比值 |\Phi(\vec R&#x27;)|^2/|\Phi(\vec R)|^2，归一化不必计算），则</p>
+<p>然后改变 \alpha_j 使 E[\alpha_j] 最小。</p>
+<p>零方差性质：若 \Phi 恰好是本征态，\mathcal H\Phi=E\Phi，则 \varepsilon(\vec R)\equiv E 处处相同，E 的统计误差严格为零。试探波函数越好，局域能量的涨落越小。因此局域能量的方差 \sigma_\varepsilon^2=\langle\varepsilon^2\rangle-\langle\varepsilon\rangle^2 本身也是衡量试探波函数质量的指标，实际中常最小化方差 [26]，或最小化能量与方差的组合 [27]。注意零方差对任何准确本征态都成立，包括激发态，所以单靠方差小不能断定 \Phi 接近的是基态，要和能量一起看。</p>
+<p>先不做任何抽样，设想试探态碰巧是哈密顿量的本征态。在波函数不为零的地方，本征方程两边除以同一个波函数，所得局域能量处处等于同一个本征值。于是走到哪里都读出同一个数。这个判断既能用来检验程序，也有一个限制。激发态若是精确本征态，同样会给出零方差，所以还要检查能量和对称性。</p>
+<h3 id="例氢原子与氦原子">例：氢原子与氦原子</h3>
+<p>以下用原子单位（\hbar=m_e=e=1，能量单位 hartree，1\,\text{hartree}=27.21\,\text{eV}）。</p>
+<p>氢原子：\mathcal H=-\frac12\nabla^2-\frac1r，取 \Phi=e^{-\alpha r}。局域能量与解析结果为</p>
+<p>\alpha=1 时 \Phi 就是精确基态，\varepsilon\equiv-1/2，方差为零。</p>
+<p>氦原子：两个电子，\mathcal H=-\frac12\nabla_1^2-\frac12\nabla_2^2-\frac2{r_1}-\frac2{r_2}+\frac1{r_{12}}。取</p>
+<p>\alpha 可以理解为每个电子感受到的“有效核电荷”：另一个电子部分屏蔽了核电荷 Z=2。最优值 \alpha=27/16=1.6875，E=-2.8477，这也是量子力学教材中的标准变分例子 [28]。作为比较的基准值 E_0=-2.9037 是这个非相对论、核质量无穷大（定核）模型哈密顿量的高精度变分结果 [29, 30]，不是实验值；与实验比较还要加上相对论、有限核质量等修正。</p>
+<p>这里的 \Phi 是对两个电子交换对称的空间波函数。氦基态的完整电子态是它乘上反对称的自旋单态 (\uparrow\downarrow-\downarrow\uparrow)/\sqrt2，总波函数满足 Pauli 原理 [28]。哈密顿量不含自旋，所以 VMC 只需对空间部分抽样。</p>
+<p>结果与讨论：</p>
+<p>MC 结果总体上与解析曲线统计相容（误差棒是一倍标准误）。21 个有误差棒的点中，24% 偏离超过一倍误差棒、5% 超过两倍，与高斯分布的 32%、5% 相当。偏离最大的是氦原子 \alpha=1.95：-2.78419\pm0.00218，解析值 -2.77875，约 2.5 倍误差棒；这一点的分块曲线在块长约 128 步后到达平台（约 2.0\times10^{-3}），这一现象与统计涨落相容，单次偏离还不足以断定程序有误。氢原子 \alpha=1 时 E=-0.50000\pm0.00000，体现了零方差性质； 变分原理 E(\alpha)\ge E_0 约束的是准确的期望值。有限样本的估计值带有统计误差，单次计算的结果可能随机地落在上界以下，要结合误差棒判断； 氦原子的最优 VMC 能量比基准值高 0.056 hartree（1.5 eV，相对误差 1.9%），这就是该试探波函数的变分误差。它没有描述两个电子相互回避的关联效应：\Phi 中两个电子的位置相互独立，r_{12}\to0 时局域能量中的 1/r_{12} 发散，方差也较大（约 0.8–1.3 hartree²）； 改进的办法是乘上 Jastrow 因子 [31]。常用的 Padé 形式（氦原子的这个例子也见 Thijssen 的书 [2]）为</p>
+<p>注意指数中的分母是 2(1+\beta r_{12}) 整体：若误读成 \frac{r_{12}}2(1+\beta r_{12})，\beta&gt;0 时指数随 r_{12}^2 增长，波函数不可归一化。由 \partial\ln\Phi_{\rm J}/\partial r_{12}\big|_{r_{12}=0}=\frac12，它满足反平行自旋电子的电子–电子尖点条件 [32, 33]，局域能量中的 1/r_{12} 发散被抵消；电子–核尖点条件要求 \alpha=Z=2，\alpha\ne2 时 1/r_1、1/r_2 的发散仍然存在。vmc_atoms.py 实现了这个波函数（局域能量见下面的推导，并用数值拉普拉斯检查过）：\alpha=2、\beta=0.15（两种尖点条件都满足）时 E=-2.8778\pm0.0005；在 (\alpha,\beta) 网格上，最低点附近 \alpha=1.85、\beta=0.35 时 E=-2.8899\pm0.0004，局域能量方差从约 0.85 降到约 0.13 hartree²，变分误差从 0.056 降到约 0.014 hartree。</p>
+<p>对球对称函数 \nabla^2f=f&#x27;&#x27;+\frac2rf&#x27;。f=e^{-\alpha r} 时 \nabla^2f=\left(\alpha^2-\frac{2\alpha}{r}\right)f。</p>
+<p>氢原子：</p>
+<p>在 |\Phi|^2\propto e^{-2\alpha r} 下 \langle1/r\rangle=\alpha，所以 E(\alpha)=-\frac{\alpha^2}{2}+(\alpha-1)\alpha=\frac{\alpha^2}{2}-\alpha，在 \alpha=1 处取极小值 -\frac12。</p>
+<p>氦原子：\Phi 是两个类氢函数的乘积，每个电子贡献 -\frac{\alpha^2}{2}+\frac{\alpha}{r_i}，再加上势能 -\frac{2}{r_1}-\frac{2}{r_2}+\frac1{r_{12}}，即得上式。期望值：\langle1/r_i\rangle=\alpha，\langle1/r_{12}\rangle=\frac58\alpha，故</p>
+<p>加 Jastrow 因子：记 \ln\Phi_{\rm J}=-\alpha(r_1+r_2)+f(r_{12})，f(r)=\frac{r}{2(1+\beta r)}，f&#x27;=\frac{1}{2(1+\beta r)^2}，f&#x27;&#x27;=-\frac{\beta}{(1+\beta r)^3}。利用 \frac{\nabla^2\Phi}{\Phi}=\nabla^2\ln\Phi+|\nabla\ln\Phi|^2，对两个电子分别计算再相加（\hat r_{12}=(\vec r_1-\vec r_2)/r_{12}），得</p>
+<p>r_{12}\to0 时方括号 \approx3\beta r_{12}，1/r_{12} 的发散消失；\alpha=2 时 1/r_i 项也消失。</p>
+<p>数值实验 样本仍在变化，为什么能量方差为零？</p>
+<p>氢原子的局域能量为 E_L=-\alpha^2/2+(\alpha-1)/r。取 \alpha=1 后，所有非零半径给出同一个值。对照下面一组独立运行，能量单位为 Ha。</p>
+<p>| \alpha | 解析期望 | 抽样均值 | 分块标准误 | 接受率 | |---:|---:|---:|---:|---:| | 0.8 | −0.48000 | −0.47935 | 0.00030 | 约 57% | | 1.0 | −0.50000 | −0.50000 | 0 | 约 57% |</p>
+<p>每组用 200 条链，每条舍弃前 2000 步后测量 20000 步。第一行的随机样本与图 6 的扫描不同。对于第二行，位置仍然涨落。改测 \langle r\rangle 时就会重新出现统计误差。氦原子的单指数试探态即使抽样足够久，所得也是该试探态的期望值。与氦原子的自洽场计算对照时，要分清轨道形状限制、电子关联和抽样误差。</p>
+<p>配套程序 · vmc_atoms.py</p>
+<p>请把图 6 的两幅图对照起来。氢原子的试探族包含精确基态，适当选择参数就能使曲线达到精确值。氦原子中的两个电子却会因相互排斥而改变彼此附近的出现概率。单独调节轨道的整体大小，很难表达这种随电子间距变化的结构。继续增加抽样数可以缩短橙点的误差棒，却无法把试探族本身没有的形状变出来。</p>
+<h3 id="多体体系的试探波函数">多体体系的试探波函数</h3>
+<p>量子流体中通常选取</p>
+<p>D(\vec R)：玻色系统为常数（或单粒子轨道的乘积）；费米系统为 Slater 行列式，保证交换反对称； U(\vec R)：Jastrow 关联因子 [31]，</p>
+<p>u_2 描述两粒子关联（如短程排斥使粒子相互回避），是最主要的一项。上面氦原子的改进就是加入 u_2(r_{12})。</p>
+<p>VMC 的优点是简单、可以使用任意复杂的显式关联波函数；缺点是结果完全取决于试探波函数的形式——它只能给出上界，无法告诉我们离真实基态还有多远。下面的扩散蒙卡在理想极限下不再依赖试探波函数的形式（对玻色子基态）；实际计算中仍有时间步长、种群等误差，费米子还有固定节点误差。</p>
+<p>本节要点 VMC：按 |\Phi|^2 做 Metropolis 抽样，能量 = 局域能量的平均，E[\alpha]\ge E_0。 零方差性质：\Phi 越接近本征态，局域能量涨落越小；任何准确本征态的方差都为零。 多体试探波函数 = Slater 行列式（费米子）× Jastrow 关联因子；Jastrow 因子用来满足电子–电子尖点条件。 误差棒是一倍标准误：结果与解析值“统计相容”而不是“每点都在误差棒内”。</p>
+<h3 id="练习-2">练习</h3>
+<p>10. 在氢原子 VMC 中，局域能量方差的解析值为 \sigma_\varepsilon^2=(\alpha-1)^2\alpha^2。利用 \langle1/r\rangle=\alpha、\langle1/r^2\rangle=2\alpha^2 验证这一结果。\alpha=0.6 时为多少？ 11. 为什么 VMC 程序中用 \ln|\Phi|^2 的差而不是 |\Phi|^2 的比值来判断是否接受？ 12. 对氦原子，若取 \alpha=2（忽略屏蔽），能量为多少？与最优值相比差多少 eV？</p>
+<p>10. \varepsilon=-\alpha^2/2+(\alpha-1)/r，方差只来自 1/r 项：\sigma_\varepsilon^2=(\alpha-1)^2\left(\langle r^{-2}\rangle-\langle r^{-1}\rangle^2\right)=(\alpha-1)^2(2\alpha^2-\alpha^2)=(\alpha-1)^2\alpha^2。\alpha=0.6 时为 0.16\times0.36=0.0576，程序得 0.058。 11. 多体波函数的值可能极大或极小（例如 e^{-1000}），直接计算会上溢或下溢；对数的差在数值上稳定。比较 \ln w_i&lt;\ln(W&#x27;/W) 与比较 w_i&lt;W&#x27;/W 等价。 12. E(2)=4-27/4=-2.75 hartree，比最优值 -2.8477 高 0.098 hartree，约 2.7 eV。</p>
+<h2 id="格林函数蒙卡模拟">格林函数蒙卡模拟</h2>
+<p>格林函数蒙卡模拟（Green&#x27;s function Monte Carlo）最早由 Kalos 提出 [34]。这里介绍的是其中最常用的形式，即扩散量子蒙卡（Diffusion Quantum Monte Carlo，DMC），它的随机行走实现源于 Anderson [35]；系统的综述见 Foulkes 等 [3]。</p>
+<p>为什么：VMC 的精度受限于试探波函数的形式。DMC 不需要猜测波函数的形式，而是让一个初始波函数在“虚时间”中演化，自动把基态分量“投影”出来。</p>
+<p>变分法让我们在预先选定的一族函数里挑出能量最低的一个。有没有办法让试探态本身逐渐改变形状？把初态想象成几个能量本征态的叠加。在真实时间里，每一项只是积累不同的相位。换成虚时间，高能项相对于低能项会更快地衰减。只要初态含有基态分量，就有机会从长虚时行为中提取基态信息。</p>
+<h3 id="虚时-schrödinger-方程">虚时 Schrödinger 方程</h3>
+<p>令 t\to-i\tau（以下取 \hbar=m=1），Schrödinger 方程变为虚时方程：</p>
+<p>E_c 是引入的参数（参考能量），作用是使 \Psi(\vec R,\tau) 的归一化不随时间指数增长或衰减，与基态 \Psi_0(\vec R) 的重叠保持 \sim O(1)。以下仍用 t 记虚时间。</p>
+<p>为什么能得到基态：把初态按本征态展开 \Psi(\vec R,0)=\sum_nc_n\psi_n(\vec R)，则</p>
+<p>激发态成分相对于基态按 e^{-(E_n-E_0)t} 衰减。只要初态与基态不正交（c_0\ne0），t\to\infty 时只剩下基态；若取 E_c=E_0，振幅也保持不变。</p>
+<p>方程的解可以用格林函数（传播子）写出：</p>
+<p>对 t&gt;t&#x27;，传播核（虚时演化算符的矩阵元）</p>
+<p>满足齐次方程与初值条件</p>
+<p>若要写成带源项的格林函数方程，需要乘上阶跃函数，定义推迟格林函数 G_{\rm ret}=\Theta(t-t&#x27;)\,G。由 \partial_t\Theta(t-t&#x27;)=\delta(t-t&#x27;) 和初值条件，</p>
+<p>短时近似与物理图像：对很短的时间步 \tau，把 \mathcal H=T+V 中动能和势能的作用分开（Trotter 分解 [36]）：</p>
+<p>于是可以把 \Psi 看成许多“行走者”（walker，即构型 \vec R）的密度：每一步行走者做高斯随机行走（扩散系数 1/2），然后在势能低于 E_c 的地方复制、高于 E_c 的地方消亡。这就是“扩散蒙卡”名称的由来。它要求 \Psi\ge0，所以可以直接用于玻色子基态（基态没有节点）。</p>
+<h3 id="重要性抽样-1">重要性抽样</h3>
+<p>直接按 V 分支效率很低：V 在原子核或粒子重叠处发散，行走者数目剧烈涨落。解决办法是引入 VMC 得到的试探波函数 \Phi(\vec R) 作引导 [37, 3]。取初态</p>
+<p>构造分布函数</p>
+<p>它满足</p>
+<p>\frac12\nabla^2F：扩散； \vec u=\nabla\ln\Phi(\vec R)：漂移速度（drift velocity），把行走者推向 \Phi 大的区域； \varepsilon(\vec R)=\Phi^{-1}(\vec R)\,\mathcal H\,\Phi(\vec R)：局域能量，式 (9)。分支由 \varepsilon 而不是 V 控制；\Phi 好时 \varepsilon 接近常数，行走者数目很稳定（零方差性质再次起作用）。</p>
+<p>由式 (11)（\hbar=m=1，\mathcal H=-\frac12\nabla^2+V）：\partial_t\Psi=\frac12\nabla^2\Psi-(V-E_c)\Psi。\Phi 不随时间变化，所以</p>
+<p>直接展开可以验证恒等式（\vec u=\nabla\Phi/\Phi）</p>
+<p>代入得</p>
+<p>方括号中 \frac{\nabla^2\Phi}{2\Phi}-V=-\frac{1}{\Phi}\left(-\frac12\nabla^2+V\right)\Phi=-\varepsilon，即得式 (14)。</p>
+<p>引入时间依赖的能量期望值（混合估计量）</p>
+<p>t\to\infty 时 \Psi\to\psi_0，由 \mathcal H 的厄米性 \langle\Phi|\mathcal H|\psi_0\rangle=E_0\langle\Phi|\psi_0\rangle，所以在理想投影（精确的格林函数、无限长的虚时间）下 E(\infty)=E_0，与 \Phi 的好坏无关（只要 \langle\Phi|\psi_0\rangle\ne0）[3]。这是能量特有的性质：\mathcal H 与投影算符 e^{-(\mathcal H-E_c)t} 对易。实际计算还有以下误差，其中前两项会通过 \Phi 间接影响结果：</p>
+<p>时间步长误差：短时格林函数只在 \tau\to0 时精确；\Phi 越好，局域能量越平坦，这个误差越小（\Phi 准确时为零，见练习 16）[38]； 有限种群与种群控制偏差：行走者数目有限，控制种群数目的反馈会引入系统偏差，一般随 1/N_0 减小 [38]； 热化与有限投影时间：激发态成分按 e^{-(E_n-E_0)t} 衰减，要丢弃足够长的初始阶段； 统计误差：时间序列是相关的，行走者之间因复制也相关，要对每一步的种群平均再按时间分块； 费米子还有固定节点误差（见后）。</p>
+<p>F(\vec R,t) 看成时间依赖的分布函数，要求 F\ge0，即 \Psi 与 \Phi 同号。</p>
+<h3 id="模拟步骤">模拟步骤</h3>
+<p>1. 采用变分 QMC 得到试探（trial）波函数 \Phi； 2. 产生许多（N_0\sim10^2–10^4）初始构型（行走者），一般取自 VMC 对 |\Phi|^2 的抽样； 3. 每个构型按漂移–扩散更新：</p>
+<p>其中 \vec u\tau 为漂移项，\vec\chi 是均值为零、每个分量方差为 \tau 的高斯随机位移；</p>
+<p>4. \vec R&#x27; 以概率 p=\min\big(1,\,w(\vec R&#x27;,\vec R,\tau)\big) 接受：</p>
+<p>G_d(\vec R&#x27;,\vec R;\tau) 是从 \vec R 移到 \vec R&#x27; 的漂移–扩散概率。式 (16) 的移动不对称，这正是 Metropolis–Hastings 形式的接受概率（练习 4），由 Reynolds 等引入 DMC [37]。它保证 \tau 有限时，不含分支的漂移–扩散–接受核以 \Phi^2 为精确的稳态分布（也就是 VMC 的分布），从而消除了漂移–扩散部分的大部分时间步长误差；加上分支之后，完整的 DMC 采样的是混合分布 F=\psi_0\Phi，分支部分仍有时间步长误差 [38]。\tau 足够小时接受率接近 1；</p>
+<p>5. 计算分支因子</p>
+<p>\xi 是 [0,1] 中的均匀随机数，所以 M_m 的期望值正好是 W。如果 M_m=0，这一构型删除；M_m=1，构型保留；M_m&gt;1，再复制 M_m-1 个同样的构型；</p>
+<p>6. 计算混合估计量，更新参考能量</p>
+<p>求和对所有行走者 k，E_{\rm mix} 是以 W 为权重的局域能量平均，即式 (15) 的 MC 估计；</p>
+<p>7. 重复 3–6。丢弃热化阶段后，对 E_{\rm mix} 取时间平均作为 E_0 的估计，用分块法估计误差；再改变 \tau 和 N_0，检查系统误差。</p>
+<p>注（种群控制）：只按式 (19) 更新时，行走者总数会随机地漂移（随机游走），可能衰减到零或无限增长。实际程序中常加一个反馈项 [38, 39]：E_c=E_{\rm mix}+\kappa\ln(N_0/N)，N 为当前行走者数目。行走者太多时 E_c 降低，分支因子变小；太少时反之。本讲义的代码取 \kappa=1。加入反馈后，E_c 与 E_{\rm mix} 不再是同一个量：E_c 多了 \kappa\ln(N_0/N) 的涨落，它的时间平均也带有与 E_{\rm mix} 不同的偏差（下面的例子中可以看到）。所以程序分别记录 E_{\rm mix}、E_c 和 N，用 E_{\rm mix} 估计能量。种群控制还会给 E_{\rm mix} 本身带来偏差（种群控制偏差），要改变 N_0 来检查 [38]。</p>
+<p>谐振子的好处是可以在计算前知道终点。这里故意选一个比精确基态更宽的初始波包。先比较变分能量和精确能量，再观察虚时投影后能量往哪里走。最后看图 9，把相邻读数按越来越长的时间段分组。如果估出的标准误还在随分组长度明显变化，就说明短组之间的相关性仍不可忽略。</p>
+<h3 id="例一维谐振子">例：一维谐振子</h3>
+<p>\mathcal H=-\frac12\frac{\mathrm d^2}{\mathrm dx^2}+\frac12x^2，精确基态 E_0=\frac12，\psi_0\propto e^{-x^2/2}。故意取一个不够好的试探波函数 \Phi=e^{-ax^2}，a=0.3：</p>
+<p>取 N_0=2000，\tau=0.01，演化 6000 步（t=60），丢弃前 1000 步（t=10）。</p>
+<p>结果：</p>
+<p>混合估计量 E_{\rm mix}=0.5010\pm0.0007（一倍标准误，分块的块长取虚时间 2，见图 9），与精确值 0.5 统计相容；参考能量的时间平均 \langle E_c\rangle=0.5004\pm0.0010。试探波函数本身的 VMC 能量是 0.5667。在当前统计精度下，DMC 显著消除了该试探函数造成的能量偏差； 时间步长检查（N_0=2000，t=60，每个 \tau 用 4 个随机种子，误差由种子之间的离散估计）：</p>
+<p>| \tau | 0.2 | 0.1 | 0.05 | 0.02 | 0.01 | |---|---|---|---|---|---| | E_{\rm mix} | 0.4962(6) | 0.4982(7) | 0.4996(5) | 0.5000(5) | 0.4996(6) | | 接受率 | 99.09% | 99.69% | 99.89% | 99.97% | 99.99% |</p>
+<p>括号中是最后一位的误差。\tau\ge0.1 时可以看出时间步长误差；线性外推 E(\tau)=E_0+c\,\tau 得 E_0=0.5003\pm0.0004，c=-0.020\pm0.004。\tau\le0.05 时各结果统计相容，这只说明那里的时间步长误差小于约 10^{-3}，并不说明系统误差为零； 种群大小检查（\tau=0.05，t=200，每个 N_0 用 8 个种子）：N_0=25,\ 50,\ 100,\ 400,\ 2000 时 E_{\rm mix} 都在 0.4991–0.5008 之间，在约 10^{-3} 的精度内看不出种群控制偏差。\langle E_c\rangle 则明显不同：N_0=25 时为 0.508\pm0.002，N_0=2000 时仍比 E_{\rm mix} 高约 0.002（种群平均略低于 N_0，\langle\ln(N_0/N)\rangle&gt;0）。这说明不能把 E_c 与 E_{\rm mix} 不加区分地互换； 行走者的分布是 F=\psi_0\Phi，而不是 \psi_0^2：DMC 直接给出的是混合分布（练习 14）； 本例是一维问题，种群控制偏差很小；对更大的体系，它和时间步长误差都需要认真外推。</p>
+<p>数值实验 把参考能量和测量值分开</p>
+<p>先按漂移与扩散产生候选位置，用正反转移概率修正接受率，再按局域能量计算分支权重。每步分别记录混合能量、参考能量与行走者数目。参考能量含调节种群的反馈，不能直接替代混合能量。把 a 从 0.3 改为 0.5，此时 \varepsilon(x)=0.5 恒成立；若初始参考能量也为 0.5，每个行走者的分支权重都等于 1。</p>
+<p>配套程序 · dmc_harmonic.py</p>
+<p>前面用粒子的多少表示一个非负分布。费米子波函数在交换两个相同费米子的坐标时会变号，这就带来了新的困难。设想用两批样本分别估计正贡献和负贡献的绝对值，两者各约为一千，最后却只相差一。即使两批结果各自只有百分之一的误差，这个差值也可能完全被涨落淹没。下面的符号问题正包含了这种抵消。</p>
+<h3 id="费米子与符号问题">费米子与符号问题</h3>
+<p>DMC 要求 F=\Psi\Phi\ge0。玻色子基态没有节点，没有问题；但费米子波函数是反对称的，必然有正有负，其节点面（\Psi=0 的 3N-1 维曲面）把位形空间分成许多区域。若让正、负权重的行走者分别演化，两者的差（真正的信号）相对于它们的和指数衰减，统计误差随粒子数和虚时间指数增长，这就是著名的符号问题（sign problem）[40]。</p>
+<p>最常用的近似是固定节点近似（fixed-node）[41, 37]：要求 \Psi 的节点与试探波函数 \Phi（如 Slater 行列式 × Jastrow 因子）的节点相同，行走者不允许穿过节点面（穿过即删除）。这样 F\ge0 处处成立。在 \tau\to0、种群无限大、投影时间无限长的理想极限下，对实的试探波函数和局域哈密顿量（如本章的库仑体系），得到的能量是真实基态能量的上界 [37, 3]，与准确值之差只来自节点面位置不准，称为固定节点误差。实际计算中还要叠加前面列出的时间步长、种群和统计误差。固定节点 DMC 是目前计算原子、分子和固体基态能量最精确的方法之一，常作为检验密度泛函近似的基准（例如电子气的关联能就来自 Ceperley 与 Alder 的 DMC 计算 [42]，见《密度泛函理论》）。</p>
+<p>本节要点 虚时演化 e^{-(\mathcal H-E_c)t} 使激发态成分指数衰减，把基态投影出来，式 (12)。 短时格林函数 = 扩散 × 分支；行走者的密度代表波函数。 重要性抽样：行走者分布为 \Psi\Phi，加入漂移 \nabla\ln\Phi，分支由局域能量控制；在 \tau\to0、N_0\to\infty、t\to\infty 的极限下，混合估计量给出 E_0。 实际计算要检查时间步长、种群和统计误差；区分混合估计量 E_{\rm mix} 与含种群反馈的参考能量 E_c。 费米子有符号问题，常用固定节点近似，在理想极限下结果是变分上界。</p>
+<h3 id="练习-3">练习</h3>
+<p>13. 图 8 中 E_{\rm mix} 在 t\approx1–2 内就收敛了，而谐振子第一激发态的能隙 E_1-E_0=1。为什么收敛得比 e^{-t} 更快？（提示：\Phi 的宇称。） 14. 为什么行走者的分布是 \psi_0\Phi 而不是 \psi_0^2？若要估计与位置有关的量（如 \langle x^2\rangle），混合估计量 \langle\Phi|x^2|\psi_0\rangle/\langle\Phi|\psi_0\rangle 还是精确的吗？ 15. 在式 (18) 中，若 \tau 取得过大会出现什么问题？ 16. 若 \Phi 恰好是精确基态，DMC 的行走者数目和 E_c 会怎样变化？</p>
+<p>13. \Phi=e^{-ax^2} 是偶函数，与奇宇称的第一激发态正交（c_1=0），展开式 (12) 中第一个出现的激发态是 n=2，衰减因子为 e^{-(E_2-E_0)t}=e^{-2t}；而且 \Phi 与基态很接近，c_2/c_0 本来就小。 14. 行走者的稳态分布是式 (14) 的稳态解 F=\psi_0\Phi。能量的混合估计量精确，是因为 \mathcal H 作用到 \psi_0 上给出本征值；x^2 与 \mathcal H 不对易，混合估计量有 O(\Phi-\psi_0) 的误差。本例可以解析计算：\Phi=e^{-ax^2} 时 F\propto e^{-(1/2+a)x^2}，\langle x^2\rangle_{\rm mix}=1/(1+2a)=0.625（程序得 0.6295\pm0.0022），而纯基态值为 0.5，VMC 值为 1/(4a)=0.833。常用外推 \langle A\rangle\approx2\langle A\rangle_{\text{DMC}}-\langle A\rangle_{\text{VMC}} 把误差降到二阶：2\times0.625-0.833=0.417，比混合估计好，但仍偏离 0.5，因为外推只消去一阶误差。要得到纯估计量可以用“前向行走”（forward walking）[3]。 15. 短时近似的误差（时间步长误差）增大；分支因子 W 可能很大，一步复制出很多行走者，种群剧烈涨落；接受率下降。实际中要用几个 \tau 计算，再外推到 \tau\to0。本例中 \tau=0.2 时 E_{\rm mix} 已偏低约 0.004（见上面的表）。 16. 局域能量处处等于 E_0，W=e^{-(E_0-E_c)\tau} 对所有行走者都一样；当 E_c=E_0 时 W=1，不发生分支，行走者数目不变，E_c 没有涨落——又一次体现了零方差性质。程序中取 a=1/2 可以验证：E_{\rm mix}=0.5 准确成立，误差为零，N 始终等于 2000；时间步长误差也恰好为零。</p>
+<h2 id="自测与拓展">自测与拓展</h2>
+<p>1. 将样本数扩大四倍，在相同自关联时间下标准误应如何改变？若误差曲线尚未达到分块平台，应先延长采样还是增加同一条轨迹的分块数？ 2. 比较氢原子两组试探参数。用解析期望检查抽样误差，再与精确基态能量比较，指出哪个差值会随采样时间增加而缩小。 3. 对谐振子的扩散蒙卡分别改变虚时间步长、行走者数和总投影时间。保持其余物理参数不变，说明如何区分离散误差、种群偏差和统计涨落。</p>
+<h2 id="附录-配套程序">附录 配套程序</h2>
+<p>下表链接到独立的 Python 文件。保留解压后的目录结构，运行时可另选空目录保存数据，避免同名结果互相覆盖。</p>
+<p>本章配套程序使用 NumPy 2.0 或以上版本。分块统计模块与采样程序应放在同一目录。图 5、图 6 和图 9 的绘图数据随讲义提供。</p>
+<p>| 文件 | 内容 | 对应正文 | |---|---|---| | blocking.py | 分块误差、误差随块长的曲线、积分自关联时间（其他脚本共用） | 图 5、图 9 | | mc_integration.py | 均匀抽样与重要性抽样求积分，误差随样本数的变化 | 图 2，练习 2 | | ising_metropolis.py | 二维 Ising 模型的棋盘格更新（热浴 / Metropolis），遍历性检查（条纹初态），分块曲线，与 Onsager–Yang 解比较 | 图 3–5，练习 7–9 | | vmc_atoms.py | 氢原子、氦原子的变分蒙卡；偏差统计；带 Padé–Jastrow 因子的氦原子 | 图 6，练习 10 | | dmc_harmonic.py | 带重要性抽样的扩散蒙卡：一维谐振子；分别记录 E_{\rm mix}、E_c、N；时间步长与种群大小检查；混合估计量 \langle x^2\rangle | 图 8、图 9，练习 14 |</p>
+<p>运行说明与实验索引 · 综合实验与绘图程序 调用各章的计算模块，需要 NumPy、SciPy 和 Matplotlib。直接运行会依次复算各章的代表性结果，并将配图写入课程图片目录。随机抽样的分块曲线与变分能量扫描采用随附的样本统计数据。</p>
+<h2 id="参考文献">参考文献</h2>
+<p>[1] T. Pang, An Introduction to Computational Physics, 2nd ed. (Cambridge University Press, 2006).</p>
+<p>[2] J. M. Thijssen, Computational Physics, 2nd ed. (Cambridge University Press, 2007).</p>
+<p>[3] W. M. C. Foulkes, L. Mitas, R. J. Needs, G. Rajagopal, “Quantum Monte Carlo simulations of solids”, Rev. Mod. Phys. 73, 33 (2001). doi:10.1103/RevModPhys.73.33</p>
+<p>[4] M. E. J. Newman, G. T. Barkema, Monte Carlo Methods in Statistical Physics (Oxford University Press, 1999).</p>
+<p>[5] D. P. Landau, K. Binder, A Guide to Monte Carlo Simulations in Statistical Physics, 5th ed. (Cambridge University Press, 2021).</p>
+<p>[6] F. Becca, S. Sorella, Quantum Monte Carlo Approaches for Correlated Systems (Cambridge University Press, 2017).</p>
+<p>[7] N. Metropolis, S. Ulam, “The Monte Carlo method”, J. Am. Stat. Assoc. 44, 335 (1949).</p>
+<p>[8] M. H. Kalos, P. A. Whitlock, Monte Carlo Methods, 2nd ed. (Wiley-VCH, 2008).</p>
+<p>[9] N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller, E. Teller, “Equation of state calculations by fast computing machines”, J. Chem. Phys. 21, 1087 (1953). doi:10.1063/1.1699114</p>
+<p>[10] L. Tierney, “Markov chains for exploring posterior distributions”, Ann. Statist. 22, 1701 (1994).</p>
+<p>[11] G. O. Roberts, J. S. Rosenthal, “General state space Markov chains and MCMC algorithms”, Probab. Surveys 1, 20 (2004).</p>
+<p>[12] H. Flyvbjerg, H. G. Petersen, “Error estimates on averages of correlated data”, J. Chem. Phys. 91, 461 (1989). doi:10.1063/1.457480</p>
+<p>[13] W. K. Hastings, “Monte Carlo sampling methods using Markov chains and their applications”, Biometrika 57, 97 (1970). doi:10.1093/biomet/57.1.97</p>
+<p>[14] D. Frenkel, B. Smit, Understanding Molecular Simulation, 2nd ed. (Academic Press, 2002).</p>
+<p>[15] V. I. Manousiouthakis, M. W. Deem, “Strict detailed balance is unnecessary in Monte Carlo simulation”, J. Chem. Phys. 110, 2753 (1999). arXiv:cond-mat/9809240</p>
+<p>[16] A. L. Talapov, H. W. J. Blöte, “The magnetization of the 3D Ising model”, J. Phys. A 29, 5727 (1996). doi:10.1088/0305-4470/29/17/042</p>
+<p>[17] H. A. Kramers, G. H. Wannier, “Statistics of the two-dimensional ferromagnet. Part I”, Phys. Rev. 60, 252 (1941). doi:10.1103/PhysRev.60.252</p>
+<p>[18] L. Onsager, “Crystal statistics. I. A two-dimensional model with an order-disorder transition”, Phys. Rev. 65, 117 (1944). doi:10.1103/PhysRev.65.117</p>
+<p>[19] C. N. Yang, “The spontaneous magnetization of a two-dimensional Ising model”, Phys. Rev. 85, 808 (1952). doi:10.1103/PhysRev.85.808</p>
+<p>[20] R. J. Glauber, “Time-dependent statistics of the Ising model”, J. Math. Phys. 4, 294 (1963).</p>
+<p>[21] M. P. Nightingale, H. W. J. Blöte, “Dynamic exponent of the two-dimensional Ising model and Monte Carlo computation of the subdominant eigenvalue of the stochastic matrix”, Phys. Rev. Lett. 76, 4548 (1996). doi:10.1103/PhysRevLett.76.4548</p>
+<p>[22] R. H. Swendsen, J.-S. Wang, “Nonuniversal critical dynamics in Monte Carlo simulations”, Phys. Rev. Lett. 58, 86 (1987). doi:10.1103/PhysRevLett.58.86</p>
+<p>[23] U. Wolff, “Collective Monte Carlo updating for spin systems”, Phys. Rev. Lett. 62, 361 (1989). doi:10.1103/PhysRevLett.62.361</p>
+<p>[24] W. L. McMillan, “Ground state of liquid He⁴”, Phys. Rev. 138, A442 (1965). doi:10.1103/PhysRev.138.A442</p>
+<p>[25] D. Ceperley, G. V. Chester, M. H. Kalos, “Monte Carlo simulation of a many-fermion study”, Phys. Rev. B 16, 3081 (1977). doi:10.1103/PhysRevB.16.3081</p>
+<p>[26] C. J. Umrigar, K. G. Wilson, J. W. Wilkins, “Optimized trial wave functions for quantum Monte Carlo calculations”, Phys. Rev. Lett. 60, 1719 (1988). doi:10.1103/PhysRevLett.60.1719</p>
+<p>[27] C. J. Umrigar, C. Filippi, “Energy and variance optimization of many-body wave functions”, Phys. Rev. Lett. 94, 150201 (2005). doi:10.1103/PhysRevLett.94.150201</p>
+<p>[28] D. J. Griffiths, D. F. Schroeter, Introduction to Quantum Mechanics, 3rd ed. (Cambridge University Press, 2018).</p>
+<p>[29] C. L. Pekeris, “1¹S and 2³S states of helium”, Phys. Rev. 115, 1216 (1959). doi:10.1103/PhysRev.115.1216</p>
+<p>[30] H. Nakashima, H. Nakatsuji, “Solving the Schrödinger equation for helium atom and its isoelectronic ions with the free iterative complement interaction (ICI) method”, J. Chem. Phys. 127, 224104 (2007).</p>
+<p>[31] R. Jastrow, “Many-body problem with strong forces”, Phys. Rev. 98, 1479 (1955). doi:10.1103/PhysRev.98.1479</p>
+<p>[32] T. Kato, “On the eigenfunctions of many-particle systems in quantum mechanics”, Commun. Pure Appl. Math. 10, 151 (1957).</p>
+<p>[33] R. T. Pack, W. Byers Brown, “Cusp conditions for molecular wavefunctions”, J. Chem. Phys. 45, 556 (1966).</p>
+<p>[34] M. H. Kalos, “Monte Carlo calculations of the ground state of three- and four-body nuclei”, Phys. Rev. 128, 1791 (1962). doi:10.1103/PhysRev.128.1791</p>
+<p>[35] J. B. Anderson, “A random-walk simulation of the Schrödinger equation: H₃⁺”, J. Chem. Phys. 63, 1499 (1975).</p>
+<p>[36] H. F. Trotter, “On the product of semi-groups of operators”, Proc. Amer. Math. Soc. 10, 545 (1959).</p>
+<p>[37] P. J. Reynolds, D. M. Ceperley, B. J. Alder, W. A. Lester Jr., “Fixed-node quantum Monte Carlo for molecules”, J. Chem. Phys. 77, 5593 (1982). doi:10.1063/1.443766</p>
+<p>[38] C. J. Umrigar, M. P. Nightingale, K. J. Runge, “A diffusion Monte Carlo algorithm with very small time-step errors”, J. Chem. Phys. 99, 2865 (1993). doi:10.1063/1.465195</p>
+<p>[39] QMCPACK 用户手册，“Quantum Monte Carlo Methods”一章（DMC 中的混合估计量、参考能量与种群控制）。qmcpack.readthedocs.io</p>
+<p>[40] M. Troyer, U.-J. Wiese, “Computational complexity and fundamental limitations to fermionic quantum Monte Carlo simulations”, Phys. Rev. Lett. 94, 170201 (2005). doi:10.1103/PhysRevLett.94.170201</p>
+<p>[41] J. B. Anderson, “Quantum chemistry by random walk. H ²P, H₃⁺ D₃h ¹A₁′, H₂ ³Σu⁺, H₄ ¹Σg⁺, Be ¹S”, J. Chem. Phys. 65, 4121 (1976).</p>
+<p>[42] D. M. Ceperley, B. J. Alder, “Ground state of the electron gas by a stochastic method”, Phys. Rev. Lett. 45, 566 (1980). doi:10.1103/PhysRevLett.45.566</p>
+<p>下载全套实验程序与数据（ZIP）</p></article><aside id="outline" class="outline" aria-label="本页目录" hidden><p class="eyebrow">本页目录</p><nav id="toc" aria-label="章节导航"></nav></aside></div>
+      <nav id="pager" class="pager" aria-label="上一篇与下一篇" hidden></nav>
+    </section>
+    <noscript><p>在线阅读需要启用 JavaScript。你也可以<a href="https://github.com/phyytang/phyytang.github.io/tree/main/materials">在 GitHub 上查看讲义</a>。</p></noscript>
+  </main>
+  <button id="to-top" class="to-top" type="button" hidden aria-label="回到顶部">↑</button>
+  <footer class="site-footer wrap">
+    <div class="footer-meta"><span>© Yong Tang · 讲义采用 <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 许可（第三方素材除外）</span><a href="../../../teaching/?note=materials/copyright.md">版权与使用说明</a></div>
+  </footer>
+</body>
+</html>

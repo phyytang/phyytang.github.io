@@ -171,10 +171,51 @@
     {
       "id": "computational-physics",
       "title": "计算物理",
-      "description": "课程讲义与学习材料，正在整理中。",
-      "status": "内容筹备中",
-      "emptyMessage": "计算物理的章节与讲义将在整理完成后陆续发布。",
-      "materials": []
+      "description": "从弦的振动与热传导出发，学习数值求解、多体模拟与贝叶斯参数估计。",
+      "materials": [
+        {
+          "updated": "2026-12-23",
+          "number": 1,
+          "title": "偏微分方程",
+          "file": "materials/Computation/偏微分方程.md"
+        },
+        {
+          "updated": "2026-12-23",
+          "number": 2,
+          "title": "有限差分法",
+          "file": "materials/Computation/有限差分法.md"
+        },
+        {
+          "updated": "2026-12-23",
+          "number": 3,
+          "title": "有限元方法",
+          "file": "materials/Computation/有限元方法.md"
+        },
+        {
+          "updated": "2026-12-23",
+          "number": 4,
+          "title": "分子动力学",
+          "file": "materials/Computation/分子动力学.md"
+        },
+        {
+          "updated": "2026-12-23",
+          "number": 5,
+          "title": "密度泛函理论",
+          "file": "materials/Computation/密度泛函理论.md"
+        },
+        {
+          "updated": "2026-12-23",
+          "number": 6,
+          "title": "量子蒙特卡洛模拟",
+          "file": "materials/Computation/量子蒙特卡洛模拟.md"
+        },
+        {
+          "updated": "2026-12-24",
+          "number": 7,
+          "title": "贝叶斯参数估计",
+          "file": "materials/Computation/贝叶斯/贝叶斯参数估计.md"
+        }
+      ]
     },
     {
       "id": "new-course",
